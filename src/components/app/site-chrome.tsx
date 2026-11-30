@@ -1,0 +1,97 @@
+import { Link } from "@tanstack/react-router";
+import { Heart, Home, PlusCircle, Search } from "lucide-react";
+import { LogoMark } from "./logo";
+import { useFavorites } from "../../hooks/use-favorites";
+
+const NAV = [
+  { to: "/", label: "Accueil", icon: Home },
+  { to: "/logements", label: "Trouver un logement", short: "Trouver", icon: Search },
+  { to: "/favoris", label: "Favoris", icon: Heart },
+  { to: "/deposer", label: "Déposer une annonce", short: "Déposer", icon: PlusCircle },
+] as const;
+
+export function SiteHeader() {
+  const { ids, ready } = useFavorites();
+  return (
+    <header className="sticky top-0 z-30 border-b-4 border-wood-dark bg-primary text-primary-foreground">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+        <Link to="/" className="flex min-w-0 items-center gap-3">
+          <LogoMark className="h-10 w-10 shrink-0" />
+          <span className="min-w-0">
+            <span className="block truncate font-display text-xl font-extrabold tracking-wide">LOCAUX LOCO</span>
+            <span className="block truncate text-xs opacity-85">Se loger, sans virer fou !</span>
+          </span>
+        </Link>
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Navigation principale">
+          {NAV.map((n) => (
+            <Link
+              key={n.to}
+              to={n.to}
+              activeOptions={{ exact: n.to === "/" }}
+              className="rounded-full px-4 py-2 text-sm font-bold transition-colors hover:bg-primary-foreground/10 data-[status=active]:bg-primary-foreground data-[status=active]:text-primary"
+            >
+              {n.label}
+              {n.to === "/favoris" && ready && ids.length > 0 ? ` (${ids.length})` : ""}
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+export function MobileNav() {
+  const { ids, ready } = useFavorites();
+  return (
+    <nav
+      aria-label="Navigation mobile"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t-2 border-border bg-card md:hidden"
+    >
+      {NAV.map((n) => {
+        const Icon = n.icon;
+        return (
+          <Link
+            key={n.to}
+            to={n.to}
+            activeOptions={{ exact: n.to === "/" }}
+            className="relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-bold text-muted-foreground data-[status=active]:text-accent"
+          >
+            <Icon className="h-6 w-6" aria-hidden="true" />
+            {"short" in n ? n.short : n.label}
+            {n.to === "/favoris" && ready && ids.length > 0 && (
+              <span className="absolute right-1/4 top-2 rounded-full bg-accent px-1.5 text-[10px] text-accent-foreground">
+                {ids.length}
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="mb-16 border-t border-border bg-secondary md:mb-0">
+      <div className="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
+        <p className="font-bold text-foreground">LOCAUX LOCO — prototype de démonstration</p>
+        <p className="mt-1">
+          Toutes les annonces affichées sont fictives. Aucun logement n'est réellement disponible et aucune annonce
+          n'est publiée.
+        </p>
+      </div>
+    </footer>
+  );
+}
+
+export function DemoNotice({ className = "" }: { className?: string }) {
+  return (
+    <div
+      role="note"
+      className={`rounded-lg border-2 border-dashed border-demo-foreground/40 bg-demo px-4 py-3 text-sm font-semibold text-demo-foreground ${className}`}
+    >
+      🪧 Espace de démo : les annonces ci-dessous sont <strong>fictives</strong> et servent seulement à tester
+      l'interface. Aucun de ces logements n'est réellement à louer.
+    </div>
+  );
+}
