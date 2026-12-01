@@ -3,35 +3,30 @@ import { ArrowLeft, ExternalLink, Info } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { DemoBadge, DemoPhoto, FavoriteButton, lieu, VerificationBadge } from "../components/app/listing-bits";
 import { animauxLabel, formatDate, formatLoyer, getAnnonce, NP, typeLabel } from "../data/listings";
+import { useListings } from "../hooks/use-listings";
 
 export const Route = createFileRoute("/logements/$id")({
-  loader: ({ params }) => {
-    const a = getAnnonce(params.id);
-    if (!a) throw notFound();
-    return a;
-  },
+  // SSR : seed démo seulement. Les annonces locales sont résolues côté client.
+  loader: ({ params }) => getAnnonce(params.id),
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
           { title: `${loaderData.titre} — LOCAUX LOCO` },
-          { name: "description", content: `Annonce fictive de démonstration : ${loaderData.titre}.` },
-          { property: "og:title", content: `${loaderData.titre} — LOCAUX LOCO` },
-          { property: "og:description", content: "Annonce fictive de démonstration." },
-          { property: "og:type", content: "article" },
-          { name: "twitter:card", content: "summary_large_image" },
+          {
+            name: "description",
+            content: loaderData.est_demo
+              ? `Annonce fictive de démonstration : ${loaderData.titre}.`
+              : `Annonce : ${loaderData.titre}.`,
+          },
         ]
-      : [{ title: "Annonce introuvable — LOCAUX LOCO" }, { name: "robots", content: "noindex" }],
+      : [{ title: "Annonce — LOCAUX LOCO" }],
   }),
   notFoundComponent: () => (
     <div className="mx-auto max-w-xl px-4 py-16 text-center">
       <h1 className="font-display text-2xl font-bold">Cette annonce n'existe pas (ou plus).</h1>
-      <Button asChild className="mt-4"><Link to="/logements">Retour aux logements</Link></Button>
-    </div>
-  ),
-  errorComponent: () => (
-    <div className="mx-auto max-w-xl px-4 py-16 text-center">
-      <h1 className="font-display text-2xl font-bold">Impossible d'afficher cette annonce.</h1>
-      <Button asChild className="mt-4"><Link to="/logements">Retour aux logements</Link></Button>
+      <Button asChild className="mt-4">
+        <Link to="/logements">Retour aux logements</Link>
+      </Button>
     </div>
   ),
   component: Fiche,
@@ -47,15 +42,35 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function Fiche() {
-  const a = Route.useLoaderData();
+  const params = Route.useParams();
+  const fromLoader = Route.useLoaderData();
+  const { getById, ready } = useListings();
+  const a = fromLoader ?? getById(params.id);
+
+  if (!ready && !fromLoader) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16 text-center text-muted-foreground">Chargement de l'annonce…</div>
+    );
+  }
+
+  if (!a) {
+    throw notFound();
+  }
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
       <Link to="/logements" className="mb-4 inline-flex min-h-11 items-center gap-1 font-bold text-accent">
         <ArrowLeft className="h-4 w-4" /> Retour aux résultats
       </Link>
-      <div className="mb-4 rounded-lg border-2 border-dashed border-demo-foreground/40 bg-demo px-4 py-3 text-sm font-semibold text-demo-foreground">
-        ANNONCE FICTIVE — DÉMO. Ce logement n'existe pas et n'est pas à louer.
-      </div>
+      {a.est_demo ? (
+        <div className="mb-4 rounded-lg border-2 border-dashed border-demo-foreground/40 bg-demo px-4 py-3 text-sm font-semibold text-demo-foreground">
+          ANNONCE FICTIVE — DÉMO. Ce logement n'existe pas et n'est pas à louer.
+        </div>
+      ) : (
+        <div className="mb-4 rounded-lg border-2 border-border bg-card px-4 py-3 text-sm">
+          Annonce enregistrée <strong>sur cet appareil</strong>. Pas encore synchronisée sur un serveur partagé.
+        </div>
+      )}
 
       <div className="grid gap-2 overflow-hidden rounded-xl sm:grid-cols-[2fr_1fr]">
         <DemoPhoto a={a} index={0} className="aspect-[16/10] w-full" />
@@ -69,7 +84,7 @@ function Fiche() {
         <div>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <DemoBadge />
+              {a.est_demo && <DemoBadge />}
               <h1 className="mt-2 font-display text-3xl font-extrabold">{a.titre}</h1>
               <p className="mt-1 text-muted-foreground">{lieu(a)}</p>
             </div>
@@ -94,13 +109,17 @@ function Fiche() {
             <Row label="Code postal" value={a.code_postal ?? NP} />
           </dl>
           <div className="rounded-xl border-2 border-border bg-card p-4 text-sm">
-            <h2 className="mb-2 flex items-center gap-1 font-bold"><Info className="h-4 w-4" /> Provenance et vérification</h2>
+            <h2 className="mb-2 flex items-center gap-1 font-bold">
+              <Info className="h-4 w-4" /> Provenance et vérification
+            </h2>
             <dl>
               <Row label="Source" value={a.source_nom ?? NP} />
               <Row label="Publiée le" value={formatDate(a.date_publication_source)} />
               <Row label="Dernière vérification" value={formatDate(a.date_derniere_verification)} />
             </dl>
-            <div className="mt-2"><VerificationBadge a={a} /></div>
+            <div className="mt-2">
+              <VerificationBadge a={a} />
+            </div>
           </div>
           {a.source_url ? (
             <Button asChild className="h-12 w-full bg-accent font-bold text-accent-foreground">
@@ -110,7 +129,7 @@ function Fiche() {
             </Button>
           ) : (
             <p className="rounded-xl bg-muted p-4 text-center text-sm font-semibold text-muted-foreground">
-              Coordonnées non disponibles dans cette démo
+              Coordonnées non disponibles ici
             </p>
           )}
         </aside>

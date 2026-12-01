@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { DemoNotice } from "../components/app/site-chrome";
 import { ListingCard } from "../components/app/listing-bits";
-import { ANNONCES_DEMO, filtrerAnnonces, SECTEURS, TYPES_LOGEMENT, type Filtres } from "../data/listings";
+import { filtrerAnnonces, TYPES_LOGEMENT, type Filtres } from "../data/listings";
+import { useListings } from "../hooks/use-listings";
 
 const num = (v: unknown) => {
   const n = typeof v === "number" ? v : typeof v === "string" && v !== "" ? Number(v) : NaN;
@@ -49,7 +50,15 @@ function Recherche() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [open, setOpen] = useState(false);
-  const results = filtrerAnnonces(ANNONCES_DEMO, search);
+  const { all } = useListings();
+  const secteurs = useMemo(
+    () =>
+      Array.from(new Set(all.map((a) => a.mrc_region).filter((x): x is string => !!x))).sort((a, b) =>
+        a.localeCompare(b, "fr"),
+      ),
+    [all],
+  );
+  const results = filtrerAnnonces(all, search);
 
   const set = (patch: Partial<Record<keyof Filtres, string | number | undefined>>) =>
     void navigate({
@@ -118,7 +127,7 @@ function Recherche() {
         <Label htmlFor="f-sec">Secteur (région / MRC)</Label>
         <select id="f-sec" className={`${selectCls} mt-1`} value={search.secteur ?? ""} onChange={(e) => set({ secteur: e.target.value })}>
           <option value="">Tous les secteurs</option>
-          {SECTEURS.map((s) => <option key={s} value={s}>{s}</option>)}
+          {secteurs.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
       </div>
       {nbFiltres > 0 && (
@@ -143,7 +152,7 @@ function Recherche() {
         <div>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p className="font-semibold" aria-live="polite">
-              {results.length} logement{results.length > 1 ? "s" : ""} (fictif{results.length > 1 ? "s" : ""})
+              {results.length} logement{results.length > 1 ? "s" : ""}
             </p>
             <div className="flex items-center gap-2">
               <Button variant="outline" className="h-11 md:hidden" onClick={() => setOpen(true)}>
