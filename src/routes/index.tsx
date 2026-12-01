@@ -5,7 +5,8 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { DemoNotice } from "../components/app/site-chrome";
 import { ListingCard } from "../components/app/listing-bits";
-import { ANNONCES_DEMO, filtrerAnnonces } from "../data/listings";
+import { filtrerAnnonces } from "../data/listings";
+import { useListings } from "../hooks/use-listings";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,7 +32,8 @@ const QUICK = [
 function Index() {
   const [q, setQ] = useState("");
   const navigate = useNavigate();
-  const recentes = filtrerAnnonces(ANNONCES_DEMO, { tri: "recent" }).slice(0, 3);
+  const { all } = useListings();
+  const recentes = filtrerAnnonces(all, { tri: "recent" }).slice(0, 3);
 
   return (
     <div>
