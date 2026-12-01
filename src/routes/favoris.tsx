@@ -3,8 +3,8 @@ import { Heart } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Skeleton } from "../components/ui/skeleton";
 import { ListingCard } from "../components/app/listing-bits";
-import { ANNONCES_DEMO } from "../data/listings";
 import { useFavorites } from "../hooks/use-favorites";
+import { useListings } from "../hooks/use-listings";
 
 export const Route = createFileRoute("/favoris")({
   head: () => ({
@@ -21,8 +21,10 @@ export const Route = createFileRoute("/favoris")({
 });
 
 function Favoris() {
-  const { ids, ready } = useFavorites();
-  const list = ANNONCES_DEMO.filter((a) => ids.includes(a.id));
+  const { ids, ready: favReady } = useFavorites();
+  const { all, ready: listReady } = useListings();
+  const ready = favReady && listReady;
+  const list = all.filter((a) => ids.includes(a.id));
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
       <h1 className="font-display text-3xl font-extrabold">Mes favoris</h1>

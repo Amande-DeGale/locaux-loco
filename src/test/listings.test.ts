@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { ANNONCES_DEMO, filtrerAnnonces } from "../data/listings";
 
 describe("filtrerAnnonces", () => {
+  it("contient 15 annonces de démonstration", () => {
+    expect(ANNONCES_DEMO).toHaveLength(15);
+  });
   it("exclut les loyers non précisés quand un maximum est fixé", () => {
     const r = filtrerAnnonces(ANNONCES_DEMO, { max: 5000 });
     expect(r.some((a) => a.loyer_mensuel_cad == null)).toBe(false);

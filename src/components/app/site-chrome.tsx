@@ -74,10 +74,18 @@ export function SiteFooter() {
   return (
     <footer className="mb-16 border-t border-border bg-secondary md:mb-0">
       <div className="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
-        <p className="font-bold text-foreground">LOCAUX LOCO — prototype de démonstration</p>
+        <p className="font-bold text-foreground">LOCAUX LOCO — se loger, sans virer fou !</p>
         <p className="mt-1">
-          Toutes les annonces affichées sont fictives. Aucun logement n'est réellement disponible et aucune annonce
-          n'est publiée.
+          Les annonces marquées « fictives » sont des données de démo. Les annonces déposées ici restent sur cet
+          appareil jusqu'à la mise en ligne serveur.
+        </p>
+        <p className="mt-3 flex flex-wrap gap-4">
+          <Link to="/a-propos" className="font-bold text-foreground underline-offset-4 hover:underline">
+            À propos
+          </Link>
+          <Link to="/compte" className="font-bold text-foreground underline-offset-4 hover:underline">
+            Compte
+          </Link>
         </p>
       </div>
     </footer>
