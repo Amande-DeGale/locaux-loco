@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DeposerRouteImport } from './routes/deposer'
 import { Route as FavorisRouteImport } from './routes/favoris'
+import { Route as AProposRouteImport } from './routes/a-propos'
+import { Route as CompteRouteImport } from './routes/compte'
 import { Route as LogementsIndexRouteImport } from './routes/logements.index'
 import { Route as LogementsIdRouteImport } from './routes/logements.$id'
 
@@ -30,6 +32,16 @@ const FavorisRoute = FavorisRouteImport.update({
   path: '/favoris',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AProposRoute = AProposRouteImport.update({
+  id: '/a-propos',
+  path: '/a-propos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompteRoute = CompteRouteImport.update({
+  id: '/compte',
+  path: '/compte',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LogementsIndexRoute = LogementsIndexRouteImport.update({
   id: '/logements/',
   path: '/logements/',
@@ -45,6 +57,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/deposer': typeof DeposerRoute
   '/favoris': typeof FavorisRoute
+  '/a-propos': typeof AProposRoute
+  '/compte': typeof CompteRoute
   '/logements/$id': typeof LogementsIdRoute
   '/logements/': typeof LogementsIndexRoute
 }
@@ -52,6 +66,8 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/deposer': typeof DeposerRoute
   '/favoris': typeof FavorisRoute
+  '/a-propos': typeof AProposRoute
+  '/compte': typeof CompteRoute
   '/logements/$id': typeof LogementsIdRoute
   '/logements': typeof LogementsIndexRoute
 }
@@ -60,19 +76,37 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/deposer': typeof DeposerRoute
   '/favoris': typeof FavorisRoute
+  '/a-propos': typeof AProposRoute
+  '/compte': typeof CompteRoute
   '/logements/$id': typeof LogementsIdRoute
   '/logements/': typeof LogementsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/deposer' | '/favoris' | '/logements/$id' | '/logements/'
+  fullPaths:
+    | '/'
+    | '/deposer'
+    | '/favoris'
+    | '/a-propos'
+    | '/compte'
+    | '/logements/$id'
+    | '/logements/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/deposer' | '/favoris' | '/logements/$id' | '/logements'
+  to:
+    | '/'
+    | '/deposer'
+    | '/favoris'
+    | '/a-propos'
+    | '/compte'
+    | '/logements/$id'
+    | '/logements'
   id:
     | '__root__'
     | '/'
     | '/deposer'
     | '/favoris'
+    | '/a-propos'
+    | '/compte'
     | '/logements/$id'
     | '/logements/'
   fileRoutesById: FileRoutesById
@@ -81,6 +115,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DeposerRoute: typeof DeposerRoute
   FavorisRoute: typeof FavorisRoute
+  AProposRoute: typeof AProposRoute
+  CompteRoute: typeof CompteRoute
   LogementsIdRoute: typeof LogementsIdRoute
   LogementsIndexRoute: typeof LogementsIndexRoute
 }
@@ -108,6 +144,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FavorisRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/a-propos': {
+      id: '/a-propos'
+      path: '/a-propos'
+      fullPath: '/a-propos'
+      preLoaderRoute: typeof AProposRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compte': {
+      id: '/compte'
+      path: '/compte'
+      fullPath: '/compte'
+      preLoaderRoute: typeof CompteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/logements/': {
       id: '/logements/'
       path: '/logements'
@@ -129,6 +179,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DeposerRoute: DeposerRoute,
   FavorisRoute: FavorisRoute,
+  AProposRoute: AProposRoute,
+  CompteRoute: CompteRoute,
   LogementsIdRoute: LogementsIdRoute,
   LogementsIndexRoute: LogementsIndexRoute,
 }
