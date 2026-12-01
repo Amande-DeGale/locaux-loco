@@ -1,27 +1,27 @@
 /**
  * Better Auth — authentification réelle (Phase 1).
- * Inscription courriel + mot de passe, sessions, rôles.
- * Nécessite DATABASE_URL + BETTER_AUTH_SECRET.
+ * getAuth() uniquement au runtime requête (pas au top-level build).
  */
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { getDb, isDatabaseConfigured, schema } from "../db";
+import { getDb, schema } from "../db";
 
-function requireSecret() {
-  const s = process.env.BETTER_AUTH_SECRET?.trim();
-  if (!s || s.length < 16) {
-    throw new Error(
-      "BETTER_AUTH_SECRET manquant ou trop court (min. 16 caractères). Voir .env.example.",
-    );
-  }
-  return s;
-}
+export type Auth = ReturnType<typeof betterAuth>;
 
-export function createAuth() {
-  if (!isDatabaseConfigured()) {
+let authInstance: Auth | null = null;
+
+export function getAuth(): Auth {
+  if (authInstance) return authInstance;
+
+  const secret = process.env.BETTER_AUTH_SECRET?.trim();
+  if (!process.env.DATABASE_URL?.trim()) {
     throw new Error("DATABASE_URL requise pour l'authentification.");
   }
-  return betterAuth({
+  if (!secret || secret.length < 16) {
+    throw new Error("BETTER_AUTH_SECRET manquant ou trop court (min. 16 caractères).");
+  }
+
+  authInstance = betterAuth({
     database: drizzleAdapter(getDb(), {
       provider: "pg",
       schema: {
@@ -31,7 +31,7 @@ export function createAuth() {
         verification: schema.verification,
       },
     }),
-    secret: requireSecret(),
+    secret,
     baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:5173",
     emailAndPassword: {
       enabled: true,
@@ -64,15 +64,6 @@ export function createAuth() {
       updateAge: 60 * 60 * 24,
     },
   });
-}
 
-export type Auth = ReturnType<typeof createAuth>;
-
-let authInstance: Auth | null = null;
-
-export function getAuth(): Auth {
-  if (!authInstance) {
-    authInstance = createAuth();
-  }
   return authInstance;
 }
