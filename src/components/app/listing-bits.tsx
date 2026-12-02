@@ -34,7 +34,7 @@ export function VerificationBadge({ a }: { a: Annonce }) {
   return (
     <span className="inline-flex items-center gap-1 rounded border border-border bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
       <ShieldQuestion className="h-3.5 w-3.5" aria-hidden="true" />
-      {verified ? `Vérifiée le ${formatDate(a.date_derniere_verification)}` : STATUT[a.statut_annonce]}
+      {verified ? `Vérifiée le ${formatDate(a.date_derniere_verification)}` : STATUT[a.statut_annonce] ?? a.statut_annonce}
     </span>
   );
 }
@@ -54,7 +54,7 @@ export function DemoPhoto({ a, index = 0, className = "" }: { a: Annonce; index?
       className={`relative flex items-center justify-center overflow-hidden ${className}`}
       style={{ background: `linear-gradient(160deg, oklch(0.9 0.05 ${hue}), oklch(0.7 0.09 ${hue}))` }}
       role="img"
-      aria-label={`Photo fictive de démonstration ${index + 1}`}
+      aria-label={a.est_demo ? `Photo fictive de démonstration ${index + 1}` : `Illustration ${index + 1}`}
     >
       <svg viewBox="0 0 120 80" className="h-2/3 w-2/3 opacity-70" aria-hidden="true">
         <circle cx="20" cy="58" r="14" className="fill-leaf" />
@@ -66,7 +66,7 @@ export function DemoPhoto({ a, index = 0, className = "" }: { a: Annonce; index?
         <rect x="70" y="44" width="8" height="8" className="fill-primary" />
       </svg>
       <span className="absolute bottom-2 left-2 rounded bg-foreground/75 px-2 py-0.5 text-[11px] font-bold text-background">
-        Photo fictive
+        {a.est_demo ? "Photo fictive" : "Sans photo"}
       </span>
     </div>
   );
@@ -98,9 +98,7 @@ export function ListingCard({ a }: { a: Annonce }) {
     <article className="group relative overflow-hidden rounded-xl border-2 border-border bg-card shadow-sm transition-shadow hover:shadow-lg">
       <div className="relative">
         <DemoPhoto a={a} className="aspect-[16/10] w-full" />
-        <div className="absolute left-2 top-2">
-          <DemoBadge />
-        </div>
+        <div className="absolute left-2 top-2">{a.est_demo && <DemoBadge />}</div>
         <FavoriteButton a={a} className="absolute right-2 top-2" />
       </div>
       <div className="space-y-2 p-4">

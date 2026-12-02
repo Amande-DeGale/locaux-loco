@@ -6,7 +6,7 @@ import { animauxLabel, formatDate, formatLoyer, getAnnonce, NP, typeLabel } from
 import { useListings } from "../hooks/use-listings";
 
 export const Route = createFileRoute("/logements/$id")({
-  // SSR : seed démo seulement. Les annonces locales sont résolues côté client.
+  // SSR : seed démo seulement. Les annonces locales / serveur sont résolues côté client.
   loader: ({ params }) => getAnnonce(params.id),
   head: ({ loaderData }) => ({
     meta: loaderData
@@ -41,6 +41,10 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
+function isLocalOnly(id: string) {
+  return id.startsWith("local-");
+}
+
 function Fiche() {
   const params = Route.useParams();
   const fromLoader = Route.useLoaderData();
@@ -57,6 +61,8 @@ function Fiche() {
     throw notFound();
   }
 
+  const localOnly = isLocalOnly(a.id);
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
       <Link to="/logements" className="mb-4 inline-flex min-h-11 items-center gap-1 font-bold text-accent">
@@ -66,9 +72,13 @@ function Fiche() {
         <div className="mb-4 rounded-lg border-2 border-dashed border-demo-foreground/40 bg-demo px-4 py-3 text-sm font-semibold text-demo-foreground">
           ANNONCE FICTIVE — DÉMO. Ce logement n'existe pas et n'est pas à louer.
         </div>
-      ) : (
+      ) : localOnly ? (
         <div className="mb-4 rounded-lg border-2 border-border bg-card px-4 py-3 text-sm">
-          Annonce enregistrée <strong>sur cet appareil</strong>. Pas encore synchronisée sur un serveur partagé.
+          Annonce enregistrée <strong>sur cet appareil</strong>. Connecte-toi et publie pour la mettre sur le serveur.
+        </div>
+      ) : (
+        <div className="mb-4 rounded-lg border-2 border-accent/40 bg-card px-4 py-3 text-sm">
+          Annonce <strong>publiée sur le serveur</strong> (visible pour les autres utilisateurs).
         </div>
       )}
 
