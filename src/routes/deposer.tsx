@@ -7,6 +7,7 @@ import { Label } from "../components/ui/label";
 import { Textarea } from "../components/ui/textarea";
 import { TYPES_LOGEMENT, type AnimauxStatut, type TypeLogement } from "../data/listings";
 import { useListings } from "../hooks/use-listings";
+import { useSession } from "../lib/auth-client";
 
 export const Route = createFileRoute("/deposer")({
   head: () => ({
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/deposer")({
       { title: "Déposer une annonce — LOCAUX LOCO" },
       {
         name: "description",
-        content: "Déposez une annonce de logement à louer. Enregistrée sur cet appareil en attendant les comptes.",
+        content: "Déposez une annonce de logement à louer sur LOCAUX LOCO.",
       },
     ],
   }),
@@ -41,18 +42,29 @@ const schema = z.object({
 const sel = "mt-1 h-11 w-full rounded-md border border-input bg-card px-3 text-base";
 
 function Deposer() {
-  const { addLocal } = useListings();
+  const { addLocal, refreshServer } = useListings();
   const navigate = useNavigate();
+  const { data: session, isPending: sessionLoading } = useSession();
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   const [createdId, setCreatedId] = useState<string | null>(null);
+  const [onServer, setOnServer] = useState(false);
 
   if (createdId)
     return (
       <div className="mx-auto max-w-xl px-4 py-12 text-center">
         <h1 className="font-display text-3xl font-extrabold">Annonce enregistrée</h1>
         <p className="mt-3 rounded-lg border-2 border-border bg-card p-4 text-sm leading-relaxed">
-          Conservée <strong>sur cet appareil</strong> seulement. Elle apparaît dans la recherche et les favoris ici.
-          Elle n'est pas encore publiée sur un serveur partagé (comptes + modération à venir).
+          {onServer ? (
+            <>
+              Publiée sur le <strong>serveur</strong> (base Neon). Visible pour les autres utilisateurs.
+            </>
+          ) : (
+            <>
+              Conservée <strong>sur cet appareil</strong> seulement. Connecte-toi pour publier sur le serveur.
+            </>
+          )}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Button asChild>
@@ -78,17 +90,31 @@ function Deposer() {
     </div>
   );
 
+  const loggedIn = !!session?.user;
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
       <h1 className="font-display text-3xl font-extrabold">Déposer une annonce</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Enregistrement local sur cet appareil. La publication serveur arrivera avec les comptes.
+        {sessionLoading
+          ? "Vérification de la session…"
+          : loggedIn
+            ? "Connectée — l'annonce sera enregistrée sur le serveur."
+            : (
+                <>
+                  Pas connectée : enregistrement local seulement.{" "}
+                  <Link to="/connexion" className="font-bold text-accent underline-offset-4 hover:underline">
+                    Se connecter
+                  </Link>
+                </>
+              )}
       </p>
       <form
         noValidate
         className="mt-6 space-y-4 rounded-xl border-2 border-border bg-card p-5"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
+          setFormError(null);
           const data = Object.fromEntries(new FormData(e.currentTarget));
           const r = schema.safeParse(data);
           if (!r.success) {
@@ -102,20 +128,57 @@ function Deposer() {
           }
           setErrors({});
           const v = r.data;
-          const created = addLocal({
-            titre: v.titre,
-            type: v.type as TypeLogement,
-            loyer: v.loyer,
-            ville: v.ville,
-            mrc: v.mrc,
-            chambres: v.chambres,
-            animaux: v.animaux as AnimauxStatut,
-            description: v.description,
-            contact: v.contact,
-            url: v.url,
-          });
-          setCreatedId(created.id);
-          void navigate({ to: "/logements/$id", params: { id: created.id } });
+          setPending(true);
+          try {
+            if (loggedIn) {
+              const res = await fetch("/api/listings", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "include",
+                body: JSON.stringify({
+                  titre: v.titre,
+                  type: v.type,
+                  loyer: v.loyer,
+                  ville: v.ville,
+                  mrc: v.mrc,
+                  chambres: v.chambres,
+                  animaux: v.animaux,
+                  description: v.description,
+                  url: v.url,
+                }),
+              });
+              const json = (await res.json()) as { item?: { id: string }; error?: string };
+              if (!res.ok || !json.item) {
+                setFormError(json.error ?? "Publication serveur impossible.");
+                return;
+              }
+              await refreshServer();
+              setOnServer(true);
+              setCreatedId(json.item.id);
+              void navigate({ to: "/logements/$id", params: { id: json.item.id } });
+              return;
+            }
+
+            const created = addLocal({
+              titre: v.titre,
+              type: v.type as TypeLogement,
+              loyer: v.loyer,
+              ville: v.ville,
+              mrc: v.mrc,
+              chambres: v.chambres,
+              animaux: v.animaux as AnimauxStatut,
+              description: v.description,
+              contact: v.contact,
+              url: v.url,
+            });
+            setOnServer(false);
+            setCreatedId(created.id);
+            void navigate({ to: "/logements/$id", params: { id: created.id } });
+          } catch (err) {
+            setFormError(err instanceof Error ? err.message : "Erreur réseau.");
+          } finally {
+            setPending(false);
+          }
         }}
       >
         <F id="titre" label="Titre *">
@@ -155,14 +218,25 @@ function Deposer() {
         <F id="description" label="Description *">
           <Textarea id="description" name="description" maxLength={2000} rows={5} className="mt-1" />
         </F>
-        <F id="contact" label="Coordonnées (facultatif, restent sur cet appareil)">
+        <F id="contact" label="Coordonnées (facultatif)">
           <Input id="contact" name="contact" maxLength={150} className="mt-1 h-11" />
         </F>
         <F id="url" label="URL de l'annonce d'origine (facultatif)">
           <Input id="url" name="url" type="url" maxLength={500} className="mt-1 h-11" />
         </F>
-        <Button type="submit" className="h-12 w-full bg-accent font-bold text-accent-foreground hover:bg-accent/90">
-          Enregistrer sur cet appareil
+        {formError && (
+          <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-semibold text-destructive">{formError}</p>
+        )}
+        <Button
+          type="submit"
+          className="h-12 w-full bg-accent font-bold text-accent-foreground hover:bg-accent/90"
+          disabled={pending}
+        >
+          {pending
+            ? "Enregistrement…"
+            : loggedIn
+              ? "Publier sur le serveur"
+              : "Enregistrer sur cet appareil"}
         </Button>
       </form>
     </div>

@@ -7,23 +7,41 @@ type Ctx = {
   ready: boolean;
   addLocal: (input: NouvelleAnnonceInput) => Annonce;
   getById: (id: string) => Annonce | null;
+  refreshServer: () => Promise<void>;
 };
 
 const ListingsCtx = createContext<Ctx | null>(null);
 
 export function ListingsProvider({ children }: { children: ReactNode }) {
   const [local, setLocal] = useState<Annonce[]>([]);
+  const [server, setServer] = useState<Annonce[]>([]);
   const [ready, setReady] = useState(false);
+
+  const refreshServer = useCallback(async () => {
+    try {
+      const res = await fetch("/api/listings", { credentials: "include" });
+      if (!res.ok) return;
+      const json = (await res.json()) as { items?: Annonce[] };
+      if (Array.isArray(json.items)) setServer(json.items);
+    } catch {
+      /* hors ligne ou API pas encore déployée */
+    }
+  }, []);
 
   useEffect(() => {
     setLocal(loadLocalListings());
-    setReady(true);
-  }, []);
+    void refreshServer().finally(() => setReady(true));
+  }, [refreshServer]);
 
   const all = useMemo(() => {
-    const ids = new Set(local.map((a) => a.id));
-    return [...local, ...ANNONCES_DEMO.filter((a) => !ids.has(a.id))];
-  }, [local]);
+    const map = new Map<string, Annonce>();
+    for (const a of ANNONCES_DEMO) map.set(a.id, a);
+    for (const a of local) map.set(a.id, a);
+    for (const a of server) map.set(a.id, a);
+    return Array.from(map.values()).sort((a, b) =>
+      (b.date_publication_source ?? "").localeCompare(a.date_publication_source ?? ""),
+    );
+  }, [local, server]);
 
   const addLocal = useCallback((input: NouvelleAnnonceInput) => {
     const created = saveLocalListing(input);
@@ -34,7 +52,9 @@ export function ListingsProvider({ children }: { children: ReactNode }) {
   const getById = useCallback((id: string) => all.find((a) => a.id === id) ?? null, [all]);
 
   return (
-    <ListingsCtx.Provider value={{ all, ready, addLocal, getById }}>{children}</ListingsCtx.Provider>
+    <ListingsCtx.Provider value={{ all, ready, addLocal, getById, refreshServer }}>
+      {children}
+    </ListingsCtx.Provider>
   );
 }
 

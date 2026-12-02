@@ -92,6 +92,7 @@ export type CreateListingInput = {
   mrcRegion?: string | null;
   codePostal?: string | null;
   animauxStatut?: "oui" | "non" | "non_precise";
+  sourceUrl?: string | null;
   publish?: boolean;
 };
 
@@ -100,7 +101,8 @@ export async function createListing(input: CreateListingInput) {
   const db = getDb();
   const id = `lst_${nanoid(12)}`;
   const now = new Date();
-  const statut = input.publish ? "en_attente" : "brouillon";
+  // Pour l'instant : publication visible immédiatement (paiement à brancher ensuite)
+  const statut = input.publish ? "active" : "brouillon";
 
   await db.insert(schema.listing).values({
     id,
@@ -115,6 +117,9 @@ export async function createListing(input: CreateListingInput) {
     codePostal: input.codePostal ?? null,
     animauxStatut: input.animauxStatut ?? "non_precise",
     statut,
+    sourceNom: "Propriétaire LOCAUX LOCO",
+    sourceUrl: input.sourceUrl ?? null,
+    estDemo: false,
     publishedAt: input.publish ? now : null,
     updatedAt: now,
   });
