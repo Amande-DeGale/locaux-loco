@@ -19,10 +19,23 @@ export function ListingsProvider({ children }: { children: ReactNode }) {
 
   const refreshServer = useCallback(async () => {
     try {
-      const res = await fetch("/api/listings", { credentials: "include" });
-      if (!res.ok) return;
-      const json = (await res.json()) as { items?: Annonce[] };
-      if (Array.isArray(json.items)) setServer(json.items);
+      // L'API pagine (24 par page) : charger toutes les pages pour ne rien cacher.
+      const allItems: Annonce[] = [];
+      let page = 1;
+      for (;;) {
+        const res = await fetch(`/api/listings?page=${page}`, { credentials: "include" });
+        if (!res.ok) return;
+        const json = (await res.json()) as { items?: Annonce[]; total?: number; pageSize?: number };
+        if (!Array.isArray(json.items)) return;
+        allItems.push(...json.items);
+        const pageSize =
+          typeof json.pageSize === "number" && json.pageSize > 0 ? json.pageSize : json.items.length;
+        const total = typeof json.total === "number" ? json.total : allItems.length;
+        if (json.items.length < pageSize || allItems.length >= total) break;
+        page += 1;
+        if (page > 100) break; // sécurité : ne jamais boucler sans fin
+      }
+      setServer(allItems);
     } catch {
       /* hors ligne ou API pas encore déployée */
     }
