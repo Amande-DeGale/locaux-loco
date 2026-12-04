@@ -76,8 +76,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
         <p className="font-bold text-foreground">LOCAUX LOCO — se loger, sans virer fou !</p>
         <p className="mt-1">
-          Les annonces marquées « fictives » sont des données de démo. Les annonces déposées ici restent sur cet
-          appareil jusqu'à la mise en ligne serveur.
+          Les annonces déposées ici restent sur cet appareil jusqu'à la mise en ligne serveur.
         </p>
         <p className="mt-3 flex flex-wrap gap-4">
           <Link to="/a-propos" className="font-bold text-foreground underline-offset-4 hover:underline">
@@ -89,17 +88,5 @@ export function SiteFooter() {
         </p>
       </div>
     </footer>
-  );
-}
-
-export function DemoNotice({ className = "" }: { className?: string }) {
-  return (
-    <div
-      role="note"
-      className={`rounded-lg border-2 border-dashed border-demo-foreground/40 bg-demo px-4 py-3 text-sm font-semibold text-demo-foreground ${className}`}
-    >
-      🪧 Espace de démo : les annonces ci-dessous sont <strong>fictives</strong> et servent seulement à tester
-      l'interface. Aucun de ces logements n'est réellement à louer.
-    </div>
   );
 }

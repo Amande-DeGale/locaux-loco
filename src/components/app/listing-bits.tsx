@@ -11,6 +11,7 @@ import {
   type StatutAnnonce,
 } from "../../data/listings";
 import { useFavorites } from "../../hooks/use-favorites";
+import { photoVille } from "../../data/villes-photos";
 
 export function DemoBadge() {
   return (
@@ -47,6 +48,26 @@ export function lieu(a: Annonce) {
 const HUES = [38, 145, 85, 25, 160, 60];
 
 export function DemoPhoto({ a, index = 0, className = "" }: { a: Annonce; index?: number; className?: string }) {
+  // Photo de l'annonce si elle en a une, sinon photo de sa ville (1re image
+  // seulement), sinon l'illustration actuelle.
+  const photoAnnonce = a.photos?.[index] ?? null;
+  const photo = photoAnnonce ?? (index === 0 ? photoVille(a.ville) : null);
+  if (photo) {
+    const legende = photoAnnonce ? `Photo ${index + 1}` : `Photo de ${a.ville ?? "la ville"}`;
+    return (
+      <div className={`relative overflow-hidden ${className}`}>
+        <img
+          src={photo}
+          alt={photoAnnonce ? `Photo de l'annonce : ${a.titre}` : `Photo de la ville de ${a.ville ?? ""}`}
+          className="h-full w-full object-cover"
+          loading="lazy"
+        />
+        <span className="absolute bottom-2 left-2 rounded bg-foreground/75 px-2 py-0.5 text-[11px] font-bold text-background">
+          {legende}
+        </span>
+      </div>
+    );
+  }
   const n = Number(a.id.replace(/\D/g, "")) || 0;
   const hue = HUES[(n + index) % HUES.length] ?? 38;
   return (
@@ -98,7 +119,6 @@ export function ListingCard({ a }: { a: Annonce }) {
     <article className="group relative overflow-hidden rounded-xl border-2 border-border bg-card shadow-sm transition-shadow hover:shadow-lg">
       <div className="relative">
         <DemoPhoto a={a} className="aspect-[16/10] w-full" />
-        <div className="absolute left-2 top-2">{a.est_demo && <DemoBadge />}</div>
         <FavoriteButton a={a} className="absolute right-2 top-2" />
       </div>
       <div className="space-y-2 p-4">

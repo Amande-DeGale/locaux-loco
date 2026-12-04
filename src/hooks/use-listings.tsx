@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ANNONCES_DEMO, type Annonce } from "../data/listings";
+import { type Annonce } from "../data/listings";
 import { loadLocalListings, saveLocalListing, type NouvelleAnnonceInput } from "../lib/local-listings";
 
 type Ctx = {
@@ -35,7 +35,6 @@ export function ListingsProvider({ children }: { children: ReactNode }) {
 
   const all = useMemo(() => {
     const map = new Map<string, Annonce>();
-    for (const a of ANNONCES_DEMO) map.set(a.id, a);
     for (const a of local) map.set(a.id, a);
     for (const a of server) map.set(a.id, a);
     return Array.from(map.values()).sort((a, b) =>

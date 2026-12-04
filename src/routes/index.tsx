@@ -3,7 +3,6 @@ import { useState } from "react";
 import { ArrowRight, PawPrint, Search, BedDouble, Trees, Megaphone } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
-import { DemoNotice } from "../components/app/site-chrome";
 import { ListingCard } from "../components/app/listing-bits";
 import { filtrerAnnonces } from "../data/listings";
 import { useListings } from "../hooks/use-listings";
@@ -104,7 +103,6 @@ function Index() {
             Tout voir →
           </Link>
         </div>
-        <DemoNotice className="mb-6" />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {recentes.map((a) => (
             <ListingCard key={a.id} a={a} />

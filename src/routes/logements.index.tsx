@@ -4,7 +4,6 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
-import { DemoNotice } from "../components/app/site-chrome";
 import { ListingCard } from "../components/app/listing-bits";
 import { filtrerAnnonces, TYPES_LOGEMENT, type Filtres } from "../data/listings";
 import { useListings } from "../hooks/use-listings";
@@ -141,7 +140,6 @@ function Recherche() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
       <h1 className="font-display text-3xl font-extrabold">Trouver un logement</h1>
-      <DemoNotice className="my-4" />
       <div className="grid gap-6 md:grid-cols-[280px_minmax(0,1fr)]">
         <aside className="hidden md:block">
           <div className="sticky top-24 rounded-xl border-2 border-border bg-card p-4">
