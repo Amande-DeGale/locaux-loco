@@ -7,6 +7,7 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { isDatabaseConfigured } from "../../db";
+import { normalizeBatch } from "../../lib/ingest-normalize";
 
 export const Route = createFileRoute("/api/ingest")({
   server: {
@@ -59,13 +60,44 @@ export const Route = createFileRoute("/api/ingest")({
               : null;
           if (!list) {
             return Response.json(
-              { error: "Corps attendu : { items: [ { titre, ville, loyer, ... } ] }" },
+              {
+                error:
+                  "Corps attendu : { items: [ { title|titre, rent|loyer, city|ville, sourceUrl, ... } ] }",
+              },
               { status: 400 },
             );
           }
+
+          // Muse / agents envoient souvent des clés EN (title, rent…).
+          // On normalise toujours avant d'écrire en base.
+          const { items: normalized, errors: normalizeErrors } = normalizeBatch(list);
+
           const { ingestItems } = await import("../../server/ingest");
-          const result = await ingestItems(list as Parameters<typeof ingestItems>[0]);
-          return Response.json({ ok: true, mode: "push", ...result });
+          const result = await ingestItems(
+            normalized.map((n) => ({
+              titre: n.titre,
+              description: n.description,
+              type: n.type,
+              loyer: n.loyer,
+              chambres: n.chambres,
+              ville: n.ville,
+              mrc: n.mrc,
+              codePostal: n.codePostal,
+              animaux: n.animaux as "oui" | "non" | "non_precise" | "non précisé" | null,
+              sourceNom: n.sourceNom,
+              sourceUrl: n.sourceUrl,
+              photos: n.photos,
+            })),
+          );
+
+          return Response.json({
+            ok: true,
+            mode: "push",
+            normalizeErrors,
+            received: list.length,
+            normalized: normalized.length,
+            ...result,
+          });
         } catch (e) {
           console.error("[ingest POST]", e);
           return Response.json(
