@@ -81,6 +81,32 @@ export async function getListingById(id: string) {
   return row ?? null;
 }
 
+/**
+ * Retire des annonces (statut "retiree") : elles disparaissent de la liste
+ * publique, qui ne montre que les annonces actives. Idempotent : une annonce
+ * déjà retirée reste retirée. Ne supprime rien.
+ */
+export async function retireListings(ids: string[]): Promise<{ retired: string[]; notFound: string[] }> {
+  assertDb();
+  const db = getDb();
+  const now = new Date();
+  const retired: string[] = [];
+  const notFound: string[] = [];
+  for (const id of ids) {
+    const row = await getListingById(id);
+    if (!row) {
+      notFound.push(id);
+      continue;
+    }
+    await db
+      .update(schema.listing)
+      .set({ statut: "retiree", updatedAt: now })
+      .where(eq(schema.listing.id, id));
+    retired.push(id);
+  }
+  return { retired, notFound };
+}
+
 export type CreateListingInput = {
   ownerId: string;
   titre: string;

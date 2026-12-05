@@ -1,6 +1,7 @@
 /**
  * GET  /api/listings — annonces actives (Neon)
  * POST /api/listings — créer une annonce (session requise)
+ * DELETE /api/listings — retirer des annonces (secret ingestion requis)
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { isDatabaseConfigured } from "../../db";
@@ -110,6 +111,38 @@ export const Route = createFileRoute("/api/listings")({
           );
         }
       },
+      DELETE: async ({ request }) => {
+        const denied = guardIngest(request);
+        if (denied) return denied;
+        if (!isDatabaseConfigured()) {
+          return Response.json({ error: "DATABASE_URL manquante" }, { status: 503 });
+        }
+        try {
+          const body = (await request.json()) as { id?: unknown; ids?: unknown };
+          const rawIds = Array.isArray(body.ids) ? body.ids : body.id != null ? [body.id] : [];
+          const ids = rawIds.filter(
+            (x): x is string => typeof x === "string" && x.trim().length > 0,
+          );
+          if (ids.length === 0) {
+            return Response.json(
+              { error: 'Corps attendu : { id: "lst_..." } ou { ids: ["lst_...", ...] }' },
+              { status: 400 },
+            );
+          }
+          if (ids.length > 100) {
+            return Response.json({ error: "Maximum 100 annonces par appel." }, { status: 400 });
+          }
+          const { retireListings } = await import("../../server/listings");
+          const result = await retireListings(ids);
+          return Response.json({ ok: true, ...result });
+        } catch (e) {
+          console.error("[api/listings DELETE]", e);
+          return Response.json(
+            { error: e instanceof Error ? e.message : "Erreur retrait" },
+            { status: 500 },
+          );
+        }
+      },
     },
   },
 });
@@ -118,6 +151,26 @@ function num(v: string | null): number | undefined {
   if (v == null || v === "") return undefined;
   const n = Number(v);
   return Number.isFinite(n) ? n : undefined;
+}
+
+// Même secret que POST /api/ingest : retirer une annonce de la liste publique.
+function guardIngest(request: Request): Response | null {
+  const secret = process.env.INGEST_SECRET?.trim();
+  if (!secret || secret.length < 16) {
+    return Response.json(
+      {
+        error: "INGEST_SECRET non configuré (min. 16 caractères) dans Vercel.",
+      },
+      { status: 503 },
+    );
+  }
+  const auth = request.headers.get("authorization") ?? "";
+  const bearer = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  const header = request.headers.get("x-ingest-secret")?.trim() ?? "";
+  if (bearer !== secret && header !== secret) {
+    return Response.json({ error: "Non autorisé" }, { status: 401 });
+  }
+  return null;
 }
 
 function rowToAnnonce(row: {
