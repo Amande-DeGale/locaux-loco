@@ -82,6 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   head: () => ({
     meta: [
       { charSet: "utf-8" },
+      { name: "google-adsense-account", content: "ca-pub-3139296040475903" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "LOCAUX LOCO — Se loger, sans virer fou !" },
       { name: "description", content: "Trouvez un logement à louer au Québec : appartements, plex, maisons et chalets." },
