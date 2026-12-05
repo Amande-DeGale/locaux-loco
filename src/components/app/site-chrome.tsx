@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, Home, PlusCircle, Search } from "lucide-react";
+import { Heart, Home, PlusCircle, Search, User } from "lucide-react";
 import { LogoMark } from "./logo";
 import { useFavorites } from "../../hooks/use-favorites";
 
@@ -34,6 +34,12 @@ export function SiteHeader() {
               {n.to === "/favoris" && ready && ids.length > 0 ? ` (${ids.length})` : ""}
             </Link>
           ))}
+          <Link
+            to="/compte"
+            className="rounded-full px-4 py-2 text-sm font-bold transition-colors hover:bg-primary-foreground/10 data-[status=active]:bg-primary-foreground data-[status=active]:text-primary"
+          >
+            Compte
+          </Link>
         </nav>
       </div>
     </header>
@@ -45,7 +51,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Navigation mobile"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t-2 border-border bg-card md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t-2 border-border bg-card md:hidden"
     >
       {NAV.map((n) => {
         const Icon = n.icon;
@@ -66,6 +72,13 @@ export function MobileNav() {
           </Link>
         );
       })}
+      <Link
+        to="/compte"
+        className="relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-bold text-muted-foreground data-[status=active]:text-accent"
+      >
+        <User className="h-6 w-6" aria-hidden="true" />
+        Compte
+      </Link>
     </nav>
   );
 }
@@ -76,7 +89,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
         <p className="font-bold text-foreground">LOCAUX LOCO — se loger, sans virer fou !</p>
         <p className="mt-1">
-          Les annonces déposées ici restent sur cet appareil jusqu'à la mise en ligne serveur.
+          Annonces regroupées pour le Québec. Sources créditées. Compte requis pour déposer et gérer vos favoris serveur.
         </p>
         <p className="mt-3 flex flex-wrap gap-4">
           <Link to="/a-propos" className="font-bold text-foreground underline-offset-4 hover:underline">
@@ -84,6 +97,9 @@ export function SiteFooter() {
           </Link>
           <Link to="/compte" className="font-bold text-foreground underline-offset-4 hover:underline">
             Compte
+          </Link>
+          <Link to="/connexion" className="font-bold text-foreground underline-offset-4 hover:underline">
+            Connexion
           </Link>
         </p>
       </div>
