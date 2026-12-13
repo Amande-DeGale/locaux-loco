@@ -27,6 +27,7 @@ export const Route = createFileRoute("/api/listings")({
             secteur: url.searchParams.get("secteur") ?? undefined,
             tri: (url.searchParams.get("tri") as "prix" | "recent" | null) ?? "recent",
             page: num(url.searchParams.get("page")),
+            pageSize: num(url.searchParams.get("pageSize")),
           });
           return Response.json({
             items: data.items.map(rowToAnnonce),

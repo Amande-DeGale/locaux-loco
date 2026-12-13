@@ -19,11 +19,11 @@ export function ListingsProvider({ children }: { children: ReactNode }) {
 
   const refreshServer = useCallback(async () => {
     try {
-      // L'API pagine (24 par page) : charger toutes les pages pour ne rien cacher.
+      // L'API pagine (50 par page max) : charger toutes les pages pour ne rien cacher.
       const allItems: Annonce[] = [];
       let page = 1;
       for (;;) {
-        const res = await fetch(`/api/listings?page=${page}`, { credentials: "include" });
+        const res = await fetch(`/api/listings?page=${page}&pageSize=50`, { credentials: "include" });
         if (!res.ok) return;
         const json = (await res.json()) as { items?: Annonce[]; total?: number; pageSize?: number };
         if (!Array.isArray(json.items)) return;
@@ -33,7 +33,7 @@ export function ListingsProvider({ children }: { children: ReactNode }) {
         const total = typeof json.total === "number" ? json.total : allItems.length;
         if (json.items.length < pageSize || allItems.length >= total) break;
         page += 1;
-        if (page > 100) break; // sécurité : ne jamais boucler sans fin
+        if (page > 500) break; // sécurité : 500 × 50 = 25 000 annonces max
       }
       setServer(allItems);
     } catch {

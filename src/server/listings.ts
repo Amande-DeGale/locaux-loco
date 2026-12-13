@@ -55,14 +55,18 @@ export async function listPublishedListings(f: ListingFilters = {}) {
   }
 
   const where = and(...conditions);
+  // Tri déterministe (id en second critère) : sans ça, les ex aequo sur
+  // publishedAt font se chevaucher les pages et des annonces disparaissent.
   const order =
-    f.tri === "prix" ? schema.listing.loyerMensuelCad : desc(schema.listing.publishedAt);
+    f.tri === "prix"
+      ? [schema.listing.loyerMensuelCad, desc(schema.listing.id)]
+      : [desc(schema.listing.publishedAt), desc(schema.listing.id)];
 
   const rows = await db
     .select()
     .from(schema.listing)
     .where(where)
-    .orderBy(order)
+    .orderBy(...order)
     .limit(pageSize)
     .offset(offset);
 
