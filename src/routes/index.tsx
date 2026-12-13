@@ -1,6 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, PawPrint, Search, BedDouble, Trees, Megaphone } from "lucide-react";
+import {
+  ArrowRight,
+  PawPrint,
+  Search,
+  BedDouble,
+  Trees,
+  Megaphone,
+  ShieldCheck,
+  SlidersHorizontal,
+  Heart,
+  Sparkles,
+} from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { ListingCard } from "../components/app/listing-bits";
@@ -11,9 +22,15 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "LOCAUX LOCO — Se loger, sans virer fou !" },
-      { name: "description", content: "Cherchez un logement à louer au Québec par ville, MRC ou code postal." },
+      {
+        name: "description",
+        content: "Cherchez un logement à louer au Québec par ville, MRC ou code postal.",
+      },
       { property: "og:title", content: "LOCAUX LOCO — Se loger, sans virer fou !" },
-      { property: "og:description", content: "Cherchez un logement à louer au Québec par ville, MRC ou code postal." },
+      {
+        property: "og:description",
+        content: "Cherchez un logement à louer au Québec par ville, MRC ou code postal.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -51,6 +68,13 @@ function Index() {
             <p className="mt-2 text-muted-foreground">
               Appartements, plex, maisons et chalets à louer partout au Québec.
             </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2 text-xs font-bold text-primary">
+              <span className="rounded-full bg-primary/10 px-3 py-1.5">Recherche simple</span>
+              <span className="rounded-full bg-primary/10 px-3 py-1.5">Sources créditées</span>
+              <span className="rounded-full bg-primary/10 px-3 py-1.5">
+                Favoris sur ton appareil
+              </span>
+            </div>
           </div>
 
           <form
@@ -76,7 +100,11 @@ function Index() {
                   className="h-12 pl-10 text-base"
                 />
               </div>
-              <Button type="submit" size="lg" className="h-12 bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90">
+              <Button
+                type="submit"
+                size="lg"
+                className="h-12 bg-accent text-base font-bold text-accent-foreground hover:bg-accent/90"
+              >
                 Voir les logements <ArrowRight className="h-5 w-5" />
               </Button>
             </div>
@@ -96,18 +124,62 @@ function Index() {
         </div>
       </section>
 
+      <section className="mx-auto grid max-w-6xl gap-3 px-4 py-6 sm:grid-cols-3">
+        {[
+          {
+            icon: ShieldCheck,
+            title: "Des sources claires",
+            text: "Chaque annonce garde son lien d’origine.",
+          },
+          {
+            icon: SlidersHorizontal,
+            title: "Des filtres qui aident",
+            text: "Loyer, chambres, animaux et secteur.",
+          },
+          {
+            icon: Heart,
+            title: "Tes favoris, vite",
+            text: "Garde les logements intéressants sous la main.",
+          },
+        ].map((item) => (
+          <div key={item.title} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+            <item.icon className="h-5 w-5 text-accent" aria-hidden="true" />
+            <h2 className="mt-3 font-bold">{item.title}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{item.text}</p>
+          </div>
+        ))}
+      </section>
+
       <section className="mx-auto max-w-6xl px-4 py-10">
         <div className="mb-4 flex items-end justify-between gap-4">
           <h2 className="font-display text-2xl font-extrabold md:text-3xl">Dernières annonces</h2>
-          <Link to="/logements" className="shrink-0 text-sm font-bold text-accent underline-offset-4 hover:underline">
+          <Link
+            to="/logements"
+            className="shrink-0 text-sm font-bold text-accent underline-offset-4 hover:underline"
+          >
             Tout voir →
           </Link>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {recentes.map((a) => (
-            <ListingCard key={a.id} a={a} />
-          ))}
-        </div>
+        {recentes.length ? (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {recentes.map((a) => (
+              <ListingCard key={a.id} a={a} />
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border-2 border-dashed border-border bg-card p-8 text-center">
+            <p className="font-display text-xl font-bold">Les nouvelles annonces arrivent ici.</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Lance une recherche pour voir tous les logements disponibles.
+            </p>
+            <Button
+              asChild
+              className="mt-5 bg-accent font-bold text-accent-foreground hover:bg-accent/90"
+            >
+              <Link to="/logements">Explorer les logements</Link>
+            </Button>
+          </div>
+        )}
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-12">
@@ -116,14 +188,61 @@ function Index() {
             <p className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest opacity-80">
               <Megaphone className="h-4 w-4" /> Propriétaires
             </p>
-            <h2 className="mt-1 font-display text-2xl font-extrabold md:text-3xl">Un logement à louer ?</h2>
+            <h2 className="mt-1 font-display text-2xl font-extrabold md:text-3xl">
+              Un logement à louer ?
+            </h2>
             <p className="mt-2 opacity-90">
               Déposez une annonce claire en quelques minutes : loyer, chambres, animaux, photos.
             </p>
           </div>
-          <Button asChild size="lg" className="h-12 bg-wood font-bold text-accent-foreground shadow-sign hover:bg-wood/90">
+          <Button
+            asChild
+            size="lg"
+            className="h-12 bg-wood font-bold text-accent-foreground shadow-sign hover:bg-wood/90"
+          >
             <Link to="/deposer">Déposer une annonce</Link>
           </Button>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-12">
+        <div className="rounded-2xl border-2 border-border bg-card p-6 shadow-sm md:p-8">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest text-accent">
+                <Sparkles className="h-4 w-4" /> Offre de départ
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-extrabold md:text-3xl">
+                Une app utile pour les deux côtés
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+                Les locataires paient peu pour chercher plus facilement. Les propriétaires paient
+                davantage pour publier et gérer leurs annonces.
+              </p>
+            </div>
+            <span className="rounded-full bg-secondary px-3 py-1.5 text-xs font-extrabold text-primary">
+              Paiements bientôt disponibles
+            </span>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="rounded-xl border border-border bg-background p-5">
+              <p className="text-sm font-bold text-muted-foreground">Pour les locataires</p>
+              <p className="mt-2 font-display text-3xl font-extrabold text-primary">
+                2,99 $
+                <span className="font-sans text-sm font-bold text-muted-foreground"> / mois</span>
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                ou 29,99 $ / an · environ 2 mois gratuits
+              </p>
+            </div>
+            <div className="rounded-xl border-2 border-primary/30 bg-primary p-5 text-primary-foreground">
+              <p className="text-sm font-bold opacity-80">Pour les propriétaires</p>
+              <p className="mt-2 font-display text-3xl font-extrabold">
+                19,99 $<span className="font-sans text-sm font-bold opacity-80"> / mois</span>
+              </p>
+              <p className="mt-1 text-sm opacity-80">ou 199,99 $ / an · environ 2 mois gratuits</p>
+            </div>
+          </div>
         </div>
       </section>
     </div>

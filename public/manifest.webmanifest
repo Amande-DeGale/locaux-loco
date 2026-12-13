@@ -1,0 +1,27 @@
+{
+  "name": "Locaux Loco — logements au Québec",
+  "short_name": "Locaux Loco",
+  "description": "Chercher un logement à louer au Québec, sans virer fou.",
+  "lang": "fr-CA",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbf7ed",
+  "theme_color": "#315c42",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Trouver un logement",
+      "short_name": "Trouver",
+      "url": "/logements",
+      "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}

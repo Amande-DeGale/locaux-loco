@@ -13,34 +13,41 @@ const NAV = [
 export function SiteHeader() {
   const { ids, ready } = useFavorites();
   return (
-    <header className="sticky top-0 z-30 border-b-4 border-wood-dark bg-primary text-primary-foreground">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+    <header className="sticky top-0 z-30 border-b-4 border-wood-dark bg-primary text-primary-foreground shadow-sm">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 safe-top">
         <Link to="/" className="flex min-w-0 items-center gap-3">
           <LogoMark className="h-10 w-10 shrink-0" />
           <span className="min-w-0">
-            <span className="block truncate font-display text-xl font-extrabold tracking-wide">LOCAUX LOCO</span>
-            <span className="block truncate text-xs opacity-85">Se loger, sans virer fou !</span>
+            <span className="block truncate font-display text-xl font-extrabold tracking-wide">
+              LOCAUX LOCO
+            </span>
+            <span className="block truncate text-xs opacity-85">Ton logement, au même endroit</span>
           </span>
         </Link>
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Navigation principale">
-          {NAV.map((n) => (
+        <div className="hidden items-center gap-3 md:flex">
+          <span className="rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 text-xs font-bold">
+            Québec · en direct
+          </span>
+          <nav className="flex items-center gap-1" aria-label="Navigation principale">
+            {NAV.map((n) => (
+              <Link
+                key={n.to}
+                to={n.to}
+                activeOptions={{ exact: n.to === "/" }}
+                className="rounded-full px-4 py-2 text-sm font-bold transition-colors hover:bg-primary-foreground/10 data-[status=active]:bg-primary-foreground data-[status=active]:text-primary"
+              >
+                {n.label}
+                {n.to === "/favoris" && ready && ids.length > 0 ? ` (${ids.length})` : ""}
+              </Link>
+            ))}
             <Link
-              key={n.to}
-              to={n.to}
-              activeOptions={{ exact: n.to === "/" }}
+              to="/compte"
               className="rounded-full px-4 py-2 text-sm font-bold transition-colors hover:bg-primary-foreground/10 data-[status=active]:bg-primary-foreground data-[status=active]:text-primary"
             >
-              {n.label}
-              {n.to === "/favoris" && ready && ids.length > 0 ? ` (${ids.length})` : ""}
+              Compte
             </Link>
-          ))}
-          <Link
-            to="/compte"
-            className="rounded-full px-4 py-2 text-sm font-bold transition-colors hover:bg-primary-foreground/10 data-[status=active]:bg-primary-foreground data-[status=active]:text-primary"
-          >
-            Compte
-          </Link>
-        </nav>
+          </nav>
+        </div>
       </div>
     </header>
   );
@@ -51,7 +58,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Navigation mobile"
-      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t-2 border-border bg-card md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t-2 border-border bg-card/95 shadow-[0_-8px_24px_-20px_oklch(0.2_0.04_150/0.6)] backdrop-blur-md md:hidden safe-bottom"
     >
       {NAV.map((n) => {
         const Icon = n.icon;
@@ -89,16 +96,26 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
         <p className="font-bold text-foreground">LOCAUX LOCO — se loger, sans virer fou !</p>
         <p className="mt-1">
-          Annonces regroupées pour le Québec. Sources créditées. Compte requis pour déposer et gérer vos favoris serveur.
+          Annonces regroupées pour le Québec. Sources créditées. Compte requis pour déposer et gérer
+          vos favoris serveur.
         </p>
         <p className="mt-3 flex flex-wrap gap-4">
-          <Link to="/a-propos" className="font-bold text-foreground underline-offset-4 hover:underline">
+          <Link
+            to="/a-propos"
+            className="font-bold text-foreground underline-offset-4 hover:underline"
+          >
             À propos
           </Link>
-          <Link to="/compte" className="font-bold text-foreground underline-offset-4 hover:underline">
+          <Link
+            to="/compte"
+            className="font-bold text-foreground underline-offset-4 hover:underline"
+          >
             Compte
           </Link>
-          <Link to="/connexion" className="font-bold text-foreground underline-offset-4 hover:underline">
+          <Link
+            to="/connexion"
+            className="font-bold text-foreground underline-offset-4 hover:underline"
+          >
             Connexion
           </Link>
         </p>
