@@ -33,6 +33,23 @@ export function getAuth(): Auth {
     }),
     secret,
     baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:5173",
+    // L'appli mobile (aperçu web GitHub Pages + build natif) appelle /api/auth/*
+    // depuis une autre origine : autoriser cette origine, sinon Better Auth
+    // rejette les POST d'authentification (403). Aucun autre changement pour
+    // les utilisateurs du site lui-même (même origine).
+    trustedOrigins: ["https://amande-degale.github.io"],
+    advanced: {
+      cookies: {
+        session_token: {
+          // La session doit voyager entre l'appli (github.io / natif) et le
+          // site : SameSite=Lax ne l'enverrait pas sur les appels cross-site.
+          // SameSite=None exige Secure (déjà le cas en production : cookie
+          // __Secure-). La protection CSRF reste assurée par le contrôle
+          // d'origine de Better Auth (trustedOrigins ci-dessus).
+          attributes: { sameSite: "none", secure: true },
+        },
+      },
+    },
     emailAndPassword: {
       enabled: true,
       minPasswordLength: 8,
