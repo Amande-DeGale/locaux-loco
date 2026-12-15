@@ -1,5 +1,5 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, ExternalLink, Info } from "lucide-react";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, ExternalLink, Info, Trash2 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { DemoBadge, DemoPhoto, FavoriteButton, lieu, VerificationBadge } from "../components/app/listing-bits";
 import { animauxLabel, formatDate, formatLoyer, getAnnonce, NP, typeLabel } from "../data/listings";
@@ -48,7 +48,8 @@ function isLocalOnly(id: string) {
 function Fiche() {
   const params = Route.useParams();
   const fromLoader = Route.useLoaderData();
-  const { getById, ready } = useListings();
+  const { getById, ready, removeLocal } = useListings();
+  const navigate = useNavigate();
   const a = fromLoader ?? getById(params.id);
 
   if (!ready && !fromLoader) {
@@ -142,6 +143,20 @@ function Fiche() {
               Coordonnées non disponibles ici
             </p>
           )}
+          {localOnly ? (
+            <Button
+              variant="destructive"
+              className="h-12 w-full font-bold"
+              onClick={() => {
+                if (window.confirm("Supprimer cette annonce de cet appareil ?")) {
+                  removeLocal(a.id);
+                  void navigate({ to: "/logements" });
+                }
+              }}
+            >
+              <Trash2 className="h-4 w-4" /> Supprimer cette annonce
+            </Button>
+          ) : null}
         </aside>
       </div>
     </div>

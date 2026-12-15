@@ -1,11 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { type Annonce } from "../data/listings";
-import { loadLocalListings, saveLocalListing, type NouvelleAnnonceInput } from "../lib/local-listings";
+import {
+  loadLocalListings,
+  removeLocalListing,
+  saveLocalListing,
+  type NouvelleAnnonceInput,
+} from "../lib/local-listings";
 
 type Ctx = {
   all: Annonce[];
   ready: boolean;
   addLocal: (input: NouvelleAnnonceInput) => Annonce;
+  removeLocal: (id: string) => void;
   getById: (id: string) => Annonce | null;
   refreshServer: () => Promise<void>;
 };
@@ -61,10 +67,15 @@ export function ListingsProvider({ children }: { children: ReactNode }) {
     return created;
   }, []);
 
+  const removeLocal = useCallback((id: string) => {
+    removeLocalListing(id);
+    setLocal(loadLocalListings());
+  }, []);
+
   const getById = useCallback((id: string) => all.find((a) => a.id === id) ?? null, [all]);
 
   return (
-    <ListingsCtx.Provider value={{ all, ready, addLocal, getById, refreshServer }}>
+    <ListingsCtx.Provider value={{ all, ready, addLocal, removeLocal, getById, refreshServer }}>
       {children}
     </ListingsCtx.Provider>
   );
