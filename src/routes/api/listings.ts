@@ -16,7 +16,23 @@ export const Route = createFileRoute("/api/listings")({
         }
         try {
           const url = new URL(request.url);
-          const { listPublishedListings } = await import("../../server/listings");
+          const { listPublishedListings, getListingById, getListingsByIds } = await import(
+            "../../server/listings"
+          );
+          // Fiche directe / favoris : une seule annonce par id.
+          const id = url.searchParams.get("id")?.trim();
+          if (id) {
+            const row = await getListingById(id);
+            const item = row && row.statut === "active" ? rowToAnnonce(row) : null;
+            return Response.json({ items: item ? [item] : [], total: item ? 1 : 0, page: 1, pageSize: 1 });
+          }
+          // Favoris : plusieurs annonces par ids (séparés par des virgules, max 100).
+          const idsParam = url.searchParams.get("ids")?.trim();
+          if (idsParam) {
+            const ids = [...new Set(idsParam.split(",").map((s) => s.trim()).filter(Boolean))].slice(0, 100);
+            const rows = await getListingsByIds(ids);
+            return Response.json({ items: rows.map(rowToAnnonce), total: rows.length, page: 1, pageSize: rows.length });
+          }
           const data = await listPublishedListings({
             q: url.searchParams.get("q") ?? undefined,
             min: num(url.searchParams.get("min")),

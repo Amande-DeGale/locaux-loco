@@ -10,26 +10,22 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DeposerRouteImport } from './routes/deposer'
-import { Route as FavorisRouteImport } from './routes/favoris'
 import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as CompteRouteImport } from './routes/compte'
+import { Route as ConnexionRouteImport } from './routes/connexion'
+import { Route as DeposerRouteImport } from './routes/deposer'
+import { Route as FavorisRouteImport } from './routes/favoris'
+import { Route as InscriptionRouteImport } from './routes/inscription'
+import { Route as ApiIngestRouteImport } from './routes/api/ingest'
+import { Route as ApiListingsRouteImport } from './routes/api/listings'
+import { Route as ApiSecteursRouteImport } from './routes/api/secteurs'
 import { Route as LogementsIndexRouteImport } from './routes/logements.index'
 import { Route as LogementsIdRouteImport } from './routes/logements.$id'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DeposerRoute = DeposerRouteImport.update({
-  id: '/deposer',
-  path: '/deposer',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FavorisRoute = FavorisRouteImport.update({
-  id: '/favoris',
-  path: '/favoris',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AProposRoute = AProposRouteImport.update({
@@ -42,6 +38,41 @@ const CompteRoute = CompteRouteImport.update({
   path: '/compte',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConnexionRoute = ConnexionRouteImport.update({
+  id: '/connexion',
+  path: '/connexion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeposerRoute = DeposerRouteImport.update({
+  id: '/deposer',
+  path: '/deposer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavorisRoute = FavorisRouteImport.update({
+  id: '/favoris',
+  path: '/favoris',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InscriptionRoute = InscriptionRouteImport.update({
+  id: '/inscription',
+  path: '/inscription',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiIngestRoute = ApiIngestRouteImport.update({
+  id: '/api/ingest',
+  path: '/api/ingest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiListingsRoute = ApiListingsRouteImport.update({
+  id: '/api/listings',
+  path: '/api/listings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSecteursRoute = ApiSecteursRouteImport.update({
+  id: '/api/secteurs',
+  path: '/api/secteurs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LogementsIndexRoute = LogementsIndexRouteImport.update({
   id: '/logements/',
   path: '/logements/',
@@ -52,73 +83,120 @@ const LogementsIdRoute = LogementsIdRouteImport.update({
   path: '/logements/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/deposer': typeof DeposerRoute
-  '/favoris': typeof FavorisRoute
   '/a-propos': typeof AProposRoute
   '/compte': typeof CompteRoute
+  '/connexion': typeof ConnexionRoute
+  '/deposer': typeof DeposerRoute
+  '/favoris': typeof FavorisRoute
+  '/inscription': typeof InscriptionRoute
+  '/api/ingest': typeof ApiIngestRoute
+  '/api/listings': typeof ApiListingsRoute
+  '/api/secteurs': typeof ApiSecteursRoute
   '/logements/$id': typeof LogementsIdRoute
   '/logements/': typeof LogementsIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/deposer': typeof DeposerRoute
-  '/favoris': typeof FavorisRoute
   '/a-propos': typeof AProposRoute
   '/compte': typeof CompteRoute
+  '/connexion': typeof ConnexionRoute
+  '/deposer': typeof DeposerRoute
+  '/favoris': typeof FavorisRoute
+  '/inscription': typeof InscriptionRoute
+  '/api/ingest': typeof ApiIngestRoute
+  '/api/listings': typeof ApiListingsRoute
+  '/api/secteurs': typeof ApiSecteursRoute
   '/logements/$id': typeof LogementsIdRoute
   '/logements': typeof LogementsIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/deposer': typeof DeposerRoute
-  '/favoris': typeof FavorisRoute
   '/a-propos': typeof AProposRoute
   '/compte': typeof CompteRoute
+  '/connexion': typeof ConnexionRoute
+  '/deposer': typeof DeposerRoute
+  '/favoris': typeof FavorisRoute
+  '/inscription': typeof InscriptionRoute
+  '/api/ingest': typeof ApiIngestRoute
+  '/api/listings': typeof ApiListingsRoute
+  '/api/secteurs': typeof ApiSecteursRoute
   '/logements/$id': typeof LogementsIdRoute
   '/logements/': typeof LogementsIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/deposer'
-    | '/favoris'
     | '/a-propos'
     | '/compte'
+    | '/connexion'
+    | '/deposer'
+    | '/favoris'
+    | '/inscription'
+    | '/api/ingest'
+    | '/api/listings'
+    | '/api/secteurs'
     | '/logements/$id'
     | '/logements/'
+    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/deposer'
-    | '/favoris'
     | '/a-propos'
     | '/compte'
+    | '/connexion'
+    | '/deposer'
+    | '/favoris'
+    | '/inscription'
+    | '/api/ingest'
+    | '/api/listings'
+    | '/api/secteurs'
     | '/logements/$id'
     | '/logements'
+    | '/api/auth/$'
   id:
     | '__root__'
     | '/'
-    | '/deposer'
-    | '/favoris'
     | '/a-propos'
     | '/compte'
+    | '/connexion'
+    | '/deposer'
+    | '/favoris'
+    | '/inscription'
+    | '/api/ingest'
+    | '/api/listings'
+    | '/api/secteurs'
     | '/logements/$id'
     | '/logements/'
+    | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DeposerRoute: typeof DeposerRoute
-  FavorisRoute: typeof FavorisRoute
   AProposRoute: typeof AProposRoute
   CompteRoute: typeof CompteRoute
+  ConnexionRoute: typeof ConnexionRoute
+  DeposerRoute: typeof DeposerRoute
+  FavorisRoute: typeof FavorisRoute
+  InscriptionRoute: typeof InscriptionRoute
+  ApiIngestRoute: typeof ApiIngestRoute
+  ApiListingsRoute: typeof ApiListingsRoute
+  ApiSecteursRoute: typeof ApiSecteursRoute
   LogementsIdRoute: typeof LogementsIdRoute
   LogementsIndexRoute: typeof LogementsIndexRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -128,20 +206,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/deposer': {
-      id: '/deposer'
-      path: '/deposer'
-      fullPath: '/deposer'
-      preLoaderRoute: typeof DeposerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/favoris': {
-      id: '/favoris'
-      path: '/favoris'
-      fullPath: '/favoris'
-      preLoaderRoute: typeof FavorisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/a-propos': {
@@ -158,6 +222,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/connexion': {
+      id: '/connexion'
+      path: '/connexion'
+      fullPath: '/connexion'
+      preLoaderRoute: typeof ConnexionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deposer': {
+      id: '/deposer'
+      path: '/deposer'
+      fullPath: '/deposer'
+      preLoaderRoute: typeof DeposerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favoris': {
+      id: '/favoris'
+      path: '/favoris'
+      fullPath: '/favoris'
+      preLoaderRoute: typeof FavorisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inscription': {
+      id: '/inscription'
+      path: '/inscription'
+      fullPath: '/inscription'
+      preLoaderRoute: typeof InscriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ingest': {
+      id: '/api/ingest'
+      path: '/api/ingest'
+      fullPath: '/api/ingest'
+      preLoaderRoute: typeof ApiIngestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/listings': {
+      id: '/api/listings'
+      path: '/api/listings'
+      fullPath: '/api/listings'
+      preLoaderRoute: typeof ApiListingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/secteurs': {
+      id: '/api/secteurs'
+      path: '/api/secteurs'
+      fullPath: '/api/secteurs'
+      preLoaderRoute: typeof ApiSecteursRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/logements/': {
       id: '/logements/'
       path: '/logements'
@@ -172,17 +285,30 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LogementsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DeposerRoute: DeposerRoute,
-  FavorisRoute: FavorisRoute,
   AProposRoute: AProposRoute,
   CompteRoute: CompteRoute,
+  ConnexionRoute: ConnexionRoute,
+  DeposerRoute: DeposerRoute,
+  FavorisRoute: FavorisRoute,
+  InscriptionRoute: InscriptionRoute,
+  ApiIngestRoute: ApiIngestRoute,
+  ApiListingsRoute: ApiListingsRoute,
+  ApiSecteursRoute: ApiSecteursRoute,
   LogementsIdRoute: LogementsIdRoute,
   LogementsIndexRoute: LogementsIndexRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

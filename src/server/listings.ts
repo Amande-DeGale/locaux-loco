@@ -2,7 +2,8 @@
  * API annonces — source de vérité = PostgreSQL.
  * Sans DATABASE_URL : erreur explicite, pas de résultats inventés.
  */
-import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import type { PgColumn } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
 import { getDb, isDatabaseConfigured, schema } from "../db";
 import type { TypeLogement } from "../db/schema";
@@ -28,6 +29,11 @@ export function assertDb() {
   }
 }
 
+// Même normalisation que le filtre côté client (data/listings.ts : norm).
+function sansAccents(s: string) {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 export async function listPublishedListings(f: ListingFilters = {}) {
   assertDb();
   const db = getDb();
@@ -43,14 +49,20 @@ export async function listPublishedListings(f: ListingFilters = {}) {
   if (f.type) conditions.push(eq(schema.listing.typeLogement, f.type as TypeLogement));
   if (f.animaux === "oui") conditions.push(eq(schema.listing.animauxStatut, "oui"));
   if (f.animaux === "non") conditions.push(eq(schema.listing.animauxStatut, "non"));
+  if (f.animaux === "non_precise" || f.animaux === "non précisé")
+    conditions.push(eq(schema.listing.animauxStatut, "non_precise"));
   if (f.secteur) conditions.push(eq(schema.listing.mrcRegion, f.secteur));
   if (f.q?.trim()) {
-    const q = `%${f.q.trim().toLowerCase()}%`;
+    // Recherche insensible aux accents (comme le filtre côté client) :
+    // on compare la requête sans accents aux colonnes passées par translate().
+    const q = `%${sansAccents(f.q.trim())}%`;
+    const col = (c: PgColumn) =>
+      sql`translate(lower(coalesce(${c},'')), 'àâäéèêëîïôöùûüçÿñ', 'aaaeeeeiioouuucyn')`;
     conditions.push(
-      sql`(lower(coalesce(${schema.listing.ville},'')) like ${q}
-        or lower(coalesce(${schema.listing.mrcRegion},'')) like ${q}
-        or lower(coalesce(${schema.listing.codePostal},'')) like ${q}
-        or lower(${schema.listing.titre}) like ${q})`,
+      sql`(${col(schema.listing.ville)} like ${q}
+        or ${col(schema.listing.mrcRegion)} like ${q}
+        or ${col(schema.listing.codePostal)} like ${q}
+        or ${col(schema.listing.titre)} like ${q})`,
     );
   }
 
@@ -83,6 +95,37 @@ export async function getListingById(id: string) {
   const db = getDb();
   const [row] = await db.select().from(schema.listing).where(eq(schema.listing.id, id)).limit(1);
   return row ?? null;
+}
+
+/** Annonces actives par ids (pour les favoris et les fiches directes). */
+export async function getListingsByIds(ids: string[]) {
+  assertDb();
+  const db = getDb();
+  if (ids.length === 0) return [];
+  return db
+    .select()
+    .from(schema.listing)
+    .where(and(eq(schema.listing.statut, "active"), inArray(schema.listing.id, ids)));
+}
+
+/** Secteurs (MRC / régions) distincts des annonces actives, pour le filtre. */
+export async function listSecteurs(): Promise<string[]> {
+  assertDb();
+  const db = getDb();
+  const rows = await db
+    .selectDistinct({ mrc: schema.listing.mrcRegion })
+    .from(schema.listing)
+    .where(
+      and(
+        eq(schema.listing.statut, "active"),
+        sql`${schema.listing.mrcRegion} is not null`,
+        sql`length(trim(${schema.listing.mrcRegion})) > 0`,
+      ),
+    );
+  return rows
+    .map((r) => r.mrc)
+    .filter((x): x is string => !!x)
+    .sort((a, b) => a.localeCompare(b, "fr"));
 }
 
 /**

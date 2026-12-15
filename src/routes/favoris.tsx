@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import { Heart } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Skeleton } from "../components/ui/skeleton";
 import { ListingCard } from "../components/app/listing-bits";
+import { getAnnonce, type Annonce } from "../data/listings";
 import { useFavorites } from "../hooks/use-favorites";
 import { useListings } from "../hooks/use-listings";
 
@@ -22,9 +24,44 @@ export const Route = createFileRoute("/favoris")({
 
 function Favoris() {
   const { ids, ready: favReady } = useFavorites();
-  const { all, ready: listReady } = useListings();
-  const ready = favReady && listReady;
-  const list = all.filter((a) => ids.includes(a.id));
+  const { all, ready: listReady, fetchByIds } = useListings();
+  const [fetching, setFetching] = useState(false);
+
+  // Un favori serveur n'est pas forcément dans la 1re page chargée :
+  // récupérer ceux qui manquent, en une seule requête.
+  const missingKey = useMemo(
+    () =>
+      ids
+        .filter(
+          (id) =>
+            !id.startsWith("demo-") && !id.startsWith("local-") && !all.some((a) => a.id === id),
+        )
+        .join(","),
+    [ids, all],
+  );
+  useEffect(() => {
+    if (!listReady || !missingKey) return;
+    let cancelled = false;
+    setFetching(true);
+    void fetchByIds(missingKey.split(",")).finally(() => {
+      if (!cancelled) setFetching(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [listReady, missingKey, fetchByIds]);
+
+  const list = useMemo(() => {
+    const byId = new Map(all.map((a) => [a.id, a]));
+    const out: Annonce[] = [];
+    for (const id of ids) {
+      const a = byId.get(id) ?? getAnnonce(id);
+      if (a) out.push(a);
+    }
+    return out;
+  }, [all, ids]);
+
+  const ready = favReady && listReady && !fetching;
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
       <h1 className="font-display text-3xl font-extrabold">Mes favoris</h1>

@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ExternalLink, Info, Trash2 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { DemoBadge, DemoPhoto, FavoriteButton, lieu, VerificationBadge } from "../components/app/listing-bits";
@@ -48,11 +49,28 @@ function isLocalOnly(id: string) {
 function Fiche() {
   const params = Route.useParams();
   const fromLoader = Route.useLoaderData();
-  const { getById, ready, removeLocal } = useListings();
+  const { getById, ready, removeLocal, fetchByIds } = useListings();
   const navigate = useNavigate();
+  const [fetching, setFetching] = useState(false);
   const a = fromLoader ?? getById(params.id);
 
-  if (!ready && !fromLoader) {
+  // Fiche ouverte directement (lien partagé, favori) : l'annonce n'est pas
+  // forcément dans la 1re page chargée — la récupérer par id.
+  useEffect(() => {
+    if (ready && !a && !fromLoader && !params.id.startsWith("local-")) {
+      let cancelled = false;
+      setFetching(true);
+      void fetchByIds([params.id]).finally(() => {
+        if (!cancelled) setFetching(false);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+    return undefined;
+  }, [ready, a, fromLoader, params.id, fetchByIds]);
+
+  if ((!ready || fetching) && !fromLoader && !a) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center text-muted-foreground">Chargement de l'annonce…</div>
     );
