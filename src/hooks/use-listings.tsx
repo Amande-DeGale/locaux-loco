@@ -26,14 +26,22 @@ export function ListingsProvider({ children }: { children: ReactNode }) {
   const refreshServer = useCallback(async () => {
     try {
       // L'API pagine (50 par page max) : charger toutes les pages pour ne rien cacher.
+      // Chargement progressif : chaque page réussie est affichée aussitôt, et si une
+      // page échoue, on garde les annonces déjà chargées au lieu de tout jeter.
       const allItems: Annonce[] = [];
       let page = 1;
       for (;;) {
-        const res = await fetch(`/api/listings?page=${page}&pageSize=50`, { credentials: "include" });
-        if (!res.ok) return;
+        let res: Response;
+        try {
+          res = await fetch(`/api/listings?page=${page}&pageSize=50`, { credentials: "include" });
+        } catch {
+          break; // réseau coupé : garder ce qui est déjà chargé
+        }
+        if (!res.ok) break;
         const json = (await res.json()) as { items?: Annonce[]; total?: number; pageSize?: number };
-        if (!Array.isArray(json.items)) return;
+        if (!Array.isArray(json.items)) break;
         allItems.push(...json.items);
+        setServer([...allItems]); // afficher au fur et à mesure
         const pageSize =
           typeof json.pageSize === "number" && json.pageSize > 0 ? json.pageSize : json.items.length;
         const total = typeof json.total === "number" ? json.total : allItems.length;
@@ -41,7 +49,6 @@ export function ListingsProvider({ children }: { children: ReactNode }) {
         page += 1;
         if (page > 500) break; // sécurité : 500 × 50 = 25 000 annonces max
       }
-      setServer(allItems);
     } catch {
       /* hors ligne ou API pas encore déployée */
     }
