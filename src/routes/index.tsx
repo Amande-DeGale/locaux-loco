@@ -15,6 +15,7 @@ import {
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { ListingCard } from "../components/app/listing-bits";
+import { PayPalSubscribeButton } from "../components/app/paypal-subscribe-button";
 import { filtrerAnnonces } from "../data/listings";
 import { useListings } from "../hooks/use-listings";
 
@@ -221,7 +222,7 @@ function Index() {
               </p>
             </div>
             <span className="rounded-full bg-secondary px-3 py-1.5 text-xs font-extrabold text-primary">
-              Paiements bientôt disponibles
+              Paiement sécurisé PayPal
             </span>
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -232,15 +233,25 @@ function Index() {
                 <span className="font-sans text-sm font-bold text-muted-foreground"> / mois</span>
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                ou 29,99 $ / an · environ 2 mois gratuits
+                ou 29,99 $ / an · bientôt disponible
               </p>
+              <PayPalSubscribeButton
+                planId="P-11S74810V4581612CNMSU4BQ"
+                label="S'abonner — locataire"
+                variant="light"
+              />
             </div>
             <div className="rounded-xl border-2 border-primary/30 bg-primary p-5 text-primary-foreground">
               <p className="text-sm font-bold opacity-80">Pour les propriétaires</p>
               <p className="mt-2 font-display text-3xl font-extrabold">
                 19,99 $<span className="font-sans text-sm font-bold opacity-80"> / mois</span>
               </p>
-              <p className="mt-1 text-sm opacity-80">ou 199,99 $ / an · environ 2 mois gratuits</p>
+              <p className="mt-1 text-sm opacity-80">ou 199,99 $ / an · bientôt disponible</p>
+              <PayPalSubscribeButton
+                planId="P-18260323W33530006NMSU7BI"
+                label="S'abonner — propriétaire"
+                variant="dark"
+              />
             </div>
           </div>
         </div>
