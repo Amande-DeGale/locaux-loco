@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -16,7 +17,13 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { FavoritesProvider } from "../hooks/use-favorites";
 import { ListingsProvider } from "../hooks/use-listings";
 import { SiteHeader, MobileNav, SiteFooter } from "../components/app/site-chrome";
+import { AppPageBackground } from "../components/app/app-background";
 import { Toaster } from "../components/ui/sonner";
+
+/** Pages internes de l'appli : favoris, annonces, compte. */
+const INTERNAL_PATHS = ["/favoris", "/deposer", "/compte"];
+const isInternalPage = (pathname: string) =>
+  INTERNAL_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
 function NotFoundComponent() {
   return (
@@ -132,14 +139,16 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
     <QueryClientProvider client={queryClient}>
       <ListingsProvider>
         <FavoritesProvider>
-          <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
+          <div className="relative flex min-h-screen flex-col bg-background font-sans text-foreground">
+            {isInternalPage(pathname) ? <AppPageBackground /> : null}
             <SiteHeader />
-            <main className="flex-1 pb-24 md:pb-0">
+            <main className="relative z-10 flex-1 pb-24 md:pb-0">
               <Outlet />
             </main>
             <SiteFooter />

@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { Heart, Home, PlusCircle, Search, User } from "lucide-react";
-import { LogoMark } from "./logo";
 import { useFavorites } from "../../hooks/use-favorites";
 
 const NAV = [
@@ -15,13 +14,20 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b-4 border-wood-dark bg-primary text-primary-foreground shadow-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 safe-top">
-        <Link to="/" className="flex min-w-0 items-center gap-3">
-          <LogoMark className="h-10 w-10 shrink-0" />
-          <span className="min-w-0">
-            <span className="block truncate font-display text-xl font-extrabold tracking-wide">
-              LOCAUX LOCO
-            </span>
-            <span className="block truncate text-xs opacity-85">Ton logement, au même endroit</span>
+        <Link
+          to="/"
+          aria-label="LOCAUX LOCO — Accueil"
+          className="flex min-w-0 shrink-0 items-center"
+        >
+          {/* Le recadrage négatif retire la mince bande noire des deux crochets en haut de l'image. */}
+          <span className="block h-[56px] overflow-hidden">
+            <img
+              src="/logo-pancarte-serre.png"
+              alt="LOCAUX LOCO"
+              width={999}
+              height={602}
+              className="-mt-[4px] block h-[60px] w-auto max-w-none"
+            />
           </span>
         </Link>
         <div className="hidden items-center gap-3 md:flex">
@@ -92,12 +98,12 @@ export function MobileNav() {
 
 export function SiteFooter() {
   return (
-    <footer className="mb-16 border-t border-border bg-secondary md:mb-0">
+    <footer className="relative z-10 mb-16 border-t border-border bg-secondary md:mb-0">
       <div className="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
         <p className="font-bold text-foreground">LOCAUX LOCO — se loger, sans virer fou !</p>
         <p className="mt-1">
           Annonces regroupées pour le Québec. Sources créditées. Compte requis pour déposer et gérer
-          vos favoris serveur.
+          vos favoris.
         </p>
         <p className="mt-3 flex flex-wrap gap-4">
           <Link
