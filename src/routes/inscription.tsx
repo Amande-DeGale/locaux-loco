@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
+import { SketchSelect } from "../components/ui/sketch-select";
 import { authClient } from "../lib/auth-client";
 
 export const Route = createFileRoute("/inscription")({
@@ -27,12 +28,12 @@ function Inscription() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-10">
-      <h1 className="font-display text-3xl font-extrabold">Créer un compte</h1>
+      <h1 className="font-display text-3xl font-black md:text-4xl">Créer un compte</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Inscription réelle en base. Requis : serveur configuré (DATABASE_URL).
       </p>
       <form
-        className="mt-6 space-y-4 rounded-xl border-2 border-border bg-card p-5"
+        className="sketch-card paper-grain mt-6 space-y-4 bg-card p-5 md:p-6"
         onSubmit={async (e) => {
           e.preventDefault();
           setError(null);
@@ -63,33 +64,69 @@ function Inscription() {
       >
         <div>
           <Label htmlFor="name">Nom affiché</Label>
-          <Input id="name" required maxLength={80} className="mt-1 h-11" value={name} onChange={(e) => setName(e.target.value)} />
+          <Input
+            id="name"
+            required
+            maxLength={80}
+            className="mt-1 h-11"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
         </div>
         <div>
           <Label htmlFor="email">Courriel</Label>
-          <Input id="email" type="email" autoComplete="email" required className="mt-1 h-11" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            className="mt-1 h-11"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </div>
         <div>
           <Label htmlFor="password">Mot de passe (min. 8)</Label>
-          <Input id="password" type="password" autoComplete="new-password" required minLength={8} className="mt-1 h-11" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Input
+            id="password"
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={8}
+            className="mt-1 h-11"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
         </div>
         <div>
           <Label htmlFor="role">Je suis</Label>
-          <select id="role" className="mt-1 h-11 w-full rounded-md border border-input bg-card px-3 text-base" value={role} onChange={(e) => setRole(e.target.value as "locataire" | "proprietaire")}>
+          <SketchSelect
+            id="role"
+            className="mt-1.5"
+            value={role}
+            onChange={(e) => setRole(e.target.value as "locataire" | "proprietaire")}
+          >
             <option value="locataire">Locataire (je cherche)</option>
             <option value="proprietaire">Propriétaire (je loue)</option>
-          </select>
+          </SketchSelect>
         </div>
         {error && (
-          <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-semibold text-destructive">{error}</p>
+          <p className="sketch-radius border-2 border-destructive/40 bg-destructive/10 px-3 py-2 text-sm font-bold text-destructive">
+            {error}
+          </p>
         )}
-        <Button type="submit" className="h-12 w-full font-bold" disabled={pending}>
+        <Button type="submit" className="h-12 w-full text-base" disabled={pending}>
           {pending ? "Création…" : "Créer mon compte"}
         </Button>
       </form>
       <p className="mt-4 text-center text-sm">
         Déjà un compte ?{" "}
-        <Link to="/connexion" className="font-bold text-accent underline-offset-4 hover:underline">Se connecter</Link>
+        <Link
+          to="/connexion"
+          className="font-extrabold text-accent underline decoration-wavy decoration-2 underline-offset-4"
+        >
+          Se connecter
+        </Link>
       </p>
     </div>
   );
