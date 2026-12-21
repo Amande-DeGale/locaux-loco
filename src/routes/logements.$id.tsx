@@ -2,7 +2,13 @@ import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-ro
 import { useEffect, useState } from "react";
 import { ArrowLeft, ExternalLink, Info, Trash2 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { DemoBadge, DemoPhoto, FavoriteButton, lieu, VerificationBadge } from "../components/app/listing-bits";
+import {
+  DemoBadge,
+  DemoPhoto,
+  FavoriteButton,
+  lieu,
+  VerificationBadge,
+} from "../components/app/listing-bits";
 import { animauxLabel, formatDate, formatLoyer, getAnnonce, NP, typeLabel } from "../data/listings";
 import { useListings } from "../hooks/use-listings";
 
@@ -24,7 +30,9 @@ export const Route = createFileRoute("/logements/$id")({
   }),
   notFoundComponent: () => (
     <div className="mx-auto max-w-xl px-4 py-16 text-center">
-      <h1 className="font-display text-2xl font-bold">Cette annonce n'existe pas (ou plus).</h1>
+      <h1 className="font-display text-2xl font-extrabold">
+        Cette annonce n'existe pas (ou plus).
+      </h1>
       <Button asChild className="mt-4">
         <Link to="/logements">Retour aux logements</Link>
       </Button>
@@ -35,9 +43,9 @@ export const Route = createFileRoute("/logements/$id")({
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-4 border-b border-border py-2 text-sm last:border-0">
+    <div className="flex justify-between gap-4 border-b-2 border-dashed border-ink/15 py-2 text-sm last:border-0">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-semibold">{value}</dd>
+      <dd className="text-right font-bold">{value}</dd>
     </div>
   );
 }
@@ -72,7 +80,9 @@ function Fiche() {
 
   if ((!ready || fetching) && !fromLoader && !a) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-16 text-center text-muted-foreground">Chargement de l'annonce…</div>
+      <div className="mx-auto max-w-xl px-4 py-16 text-center font-script text-2xl text-muted-foreground">
+        Chargement de l'annonce…
+      </div>
     );
   }
 
@@ -84,28 +94,46 @@ function Fiche() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6">
-      <Link to="/logements" className="mb-4 inline-flex min-h-11 items-center gap-1 font-bold text-accent">
-        <ArrowLeft className="h-4 w-4" /> Retour aux résultats
+      <Link
+        to="/logements"
+        className="mb-4 inline-flex min-h-11 items-center gap-1 font-extrabold text-accent underline-offset-4 decoration-wavy decoration-2 hover:underline"
+      >
+        <ArrowLeft className="h-4 w-4" strokeWidth={2.4} /> Retour aux résultats
       </Link>
       {a.est_demo ? (
-        <div className="mb-4 rounded-lg border-2 border-dashed border-demo-foreground/40 bg-demo px-4 py-3 text-sm font-semibold text-demo-foreground">
+        <div className="sketch-radius mb-4 -rotate-[0.4deg] border-2 border-dashed border-demo-foreground/50 bg-demo px-4 py-3 text-sm font-bold text-demo-foreground shadow-[2px_2px_0_oklch(0.55_0.05_75/0.3)]">
           ANNONCE FICTIVE — DÉMO. Ce logement n'existe pas et n'est pas à louer.
         </div>
       ) : localOnly ? (
-        <div className="mb-4 rounded-lg border-2 border-border bg-card px-4 py-3 text-sm">
-          Annonce enregistrée <strong>sur cet appareil</strong>. Connecte-toi et publie pour la mettre sur le serveur.
+        <div className="sketch-radius mb-4 border-2 border-ink/50 bg-card px-4 py-3 text-sm shadow-[2px_2px_0_oklch(0.55_0.05_75/0.25)]">
+          Annonce enregistrée <strong>sur cet appareil</strong>. Connecte-toi et publie pour la
+          mettre sur le serveur.
         </div>
       ) : (
-        <div className="mb-4 rounded-lg border-2 border-accent/40 bg-card px-4 py-3 text-sm">
+        <div className="sketch-radius mb-4 border-2 border-primary/50 bg-card px-4 py-3 text-sm shadow-[2px_2px_0_oklch(0.58_0.105_145/0.35)]">
           Annonce <strong>publiée sur le serveur</strong> (visible pour les autres utilisateurs).
         </div>
       )}
 
-      <div className="grid gap-2 overflow-hidden rounded-xl sm:grid-cols-[2fr_1fr]">
-        <DemoPhoto a={a} index={0} className="aspect-[16/10] w-full" />
-        <div className="hidden grid-rows-2 gap-2 sm:grid">
-          <DemoPhoto a={a} index={1} className="h-full w-full" />
-          <DemoPhoto a={a} index={2} className="h-full w-full" />
+      <div className="sketch-card bg-card p-2.5">
+        <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
+          <DemoPhoto
+            a={a}
+            index={0}
+            className="sketch-radius-sm aspect-[16/10] w-full border-2 border-ink/60"
+          />
+          <div className="hidden grid-rows-2 gap-2 sm:grid">
+            <DemoPhoto
+              a={a}
+              index={1}
+              className="sketch-radius-sm h-full w-full border-2 border-ink/60"
+            />
+            <DemoPhoto
+              a={a}
+              index={2}
+              className="sketch-radius-sm h-full w-full border-2 border-ink/60"
+            />
+          </div>
         </div>
       </div>
 
@@ -114,22 +142,27 @@ function Fiche() {
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               {a.est_demo && <DemoBadge />}
-              <h1 className="mt-2 font-display text-3xl font-extrabold">{a.titre}</h1>
-              <p className="mt-1 text-muted-foreground">{lieu(a)}</p>
+              <h1 className="mt-2 font-display text-3xl font-black leading-tight md:text-4xl">
+                {a.titre}
+              </h1>
+              <p className="mt-1 font-semibold text-muted-foreground">{lieu(a)}</p>
             </div>
-            <FavoriteButton a={a} className="shrink-0 border-border" />
+            <FavoriteButton a={a} className="shrink-0" />
           </div>
-          <p className="mt-4 font-display text-3xl font-extrabold text-accent">{formatLoyer(a.loyer_mensuel_cad)}</p>
-          <h2 className="mt-6 text-lg font-bold">Description</h2>
+          <p className="mt-4 font-display text-4xl font-black text-accent">
+            {formatLoyer(a.loyer_mensuel_cad)}
+          </p>
+          <h2 className="mt-6 font-display text-xl font-extrabold">Description</h2>
           <p className="mt-1 leading-relaxed">{a.description ?? NP}</p>
-          <h2 className="mt-6 text-lg font-bold">Localisation</h2>
+          <h2 className="mt-6 font-display text-xl font-extrabold">Localisation</h2>
           <p className="mt-1 text-sm">
-            Localisation approximative : {lieu(a)}. Aucune adresse précise n'est fournie pour cette annonce.
+            Localisation approximative : {lieu(a)}. Aucune adresse précise n'est fournie pour cette
+            annonce.
           </p>
         </div>
 
         <aside className="space-y-4">
-          <dl className="rounded-xl border-2 border-border bg-card p-4">
+          <dl className="sketch-card bg-card p-4">
             <Row label="Type" value={typeLabel(a.type_logement)} />
             <Row label="Chambres" value={a.chambres == null ? NP : String(a.chambres)} />
             <Row label="Animaux" value={animauxLabel(a.animaux_statut).replace("Animaux : ", "")} />
@@ -137,9 +170,9 @@ function Fiche() {
             <Row label="Région / MRC" value={a.mrc_region ?? NP} />
             <Row label="Code postal" value={a.code_postal ?? NP} />
           </dl>
-          <div className="rounded-xl border-2 border-border bg-card p-4 text-sm">
-            <h2 className="mb-2 flex items-center gap-1 font-bold">
-              <Info className="h-4 w-4" /> Provenance et vérification
+          <div className="sketch-card bg-card p-4 text-sm">
+            <h2 className="mb-2 flex items-center gap-1 font-display text-lg font-extrabold">
+              <Info className="h-4 w-4 text-accent" strokeWidth={2.2} /> Provenance et vérification
             </h2>
             <dl>
               <Row label="Source" value={a.source_nom ?? NP} />
@@ -151,20 +184,20 @@ function Fiche() {
             </div>
           </div>
           {a.source_url ? (
-            <Button asChild className="h-12 w-full bg-accent font-bold text-accent-foreground">
+            <Button asChild className="h-12 w-full text-base">
               <a href={a.source_url} target="_blank" rel="noopener noreferrer">
                 Voir l'annonce d'origine <ExternalLink className="h-4 w-4" />
               </a>
             </Button>
           ) : (
-            <p className="rounded-xl bg-muted p-4 text-center text-sm font-semibold text-muted-foreground">
+            <p className="sketch-radius -rotate-[0.5deg] border-2 border-dashed border-ink/40 bg-background p-4 text-center font-display text-sm font-bold text-muted-foreground">
               Coordonnées non disponibles ici
             </p>
           )}
           {localOnly ? (
             <Button
               variant="destructive"
-              className="h-12 w-full font-bold"
+              className="h-12 w-full text-base"
               onClick={() => {
                 if (window.confirm("Supprimer cette annonce de cet appareil ?")) {
                   removeLocal(a.id);

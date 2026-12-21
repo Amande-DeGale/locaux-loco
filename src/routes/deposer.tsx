@@ -4,6 +4,7 @@ import { z } from "zod";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
+import { SketchSelect } from "../components/ui/sketch-select";
 import { Textarea } from "../components/ui/textarea";
 import { TYPES_LOGEMENT, type AnimauxStatut, type TypeLogement } from "../data/listings";
 import { useListings } from "../hooks/use-listings";
@@ -34,12 +35,14 @@ const schema = z.object({
   mrc: z.string().trim().max(80),
   chambres: z.coerce.number().int().min(0, "Invalide").max(10, "Maximum 10"),
   animaux: z.enum(["oui", "non", "non précisé"]),
-  description: z.string().trim().min(20, "Au moins 20 caractères").max(2000, "2000 caractères max."),
+  description: z
+    .string()
+    .trim()
+    .min(20, "Au moins 20 caractères")
+    .max(2000, "2000 caractères max."),
   contact: z.string().trim().max(150),
   url: z.union([z.literal(""), z.string().trim().url("Adresse web invalide").max(500)]),
 });
-
-const sel = "mt-1 h-11 w-full rounded-md border border-input bg-card px-3 text-base";
 
 function Deposer() {
   const { addLocal, refreshServer } = useListings();
@@ -54,15 +57,17 @@ function Deposer() {
   if (createdId)
     return (
       <div className="mx-auto max-w-xl px-4 py-12 text-center">
-        <h1 className="font-display text-3xl font-extrabold">Annonce enregistrée</h1>
-        <p className="mt-3 rounded-lg border-2 border-border bg-card p-4 text-sm leading-relaxed">
+        <h1 className="font-display text-3xl font-black md:text-4xl">Annonce enregistrée</h1>
+        <p className="sketch-card mt-5 bg-card p-5 text-sm leading-relaxed">
           {onServer ? (
             <>
-              Publiée sur le <strong>serveur</strong> (base Neon). Visible pour les autres utilisateurs.
+              Publiée sur le <strong>serveur</strong> (base Neon). Visible pour les autres
+              utilisateurs.
             </>
           ) : (
             <>
-              Conservée <strong>sur cet appareil</strong> seulement. Connecte-toi pour publier sur le serveur.
+              Conservée <strong>sur cet appareil</strong> seulement. Connecte-toi pour publier sur
+              le serveur.
             </>
           )}
         </p>
@@ -94,24 +99,27 @@ function Deposer() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
-      <h1 className="font-display text-3xl font-extrabold">Déposer une annonce</h1>
+      <h1 className="font-display text-3xl font-black md:text-4xl">Déposer une annonce</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {sessionLoading
-          ? "Vérification de la session…"
-          : loggedIn
-            ? "Connectée — l'annonce sera enregistrée sur le serveur."
-            : (
-                <>
-                  Pas connectée : enregistrement local seulement.{" "}
-                  <Link to="/connexion" className="font-bold text-accent underline-offset-4 hover:underline">
-                    Se connecter
-                  </Link>
-                </>
-              )}
+        {sessionLoading ? (
+          "Vérification de la session…"
+        ) : loggedIn ? (
+          "Connectée — l'annonce sera enregistrée sur le serveur."
+        ) : (
+          <>
+            Pas connectée : enregistrement local seulement.{" "}
+            <Link
+              to="/connexion"
+              className="font-bold text-accent underline-offset-4 hover:underline"
+            >
+              Se connecter
+            </Link>
+          </>
+        )}
       </p>
       <form
         noValidate
-        className="mt-6 space-y-4 rounded-xl border-2 border-border bg-card p-5"
+        className="sketch-card paper-grain mt-6 space-y-4 bg-card p-5 md:p-6"
         onSubmit={async (e) => {
           e.preventDefault();
           setFormError(null);
@@ -186,17 +194,23 @@ function Deposer() {
         </F>
         <div className="grid gap-4 sm:grid-cols-2">
           <F id="type" label="Type de logement *">
-            <select id="type" name="type" className={sel} defaultValue="">
+            <SketchSelect id="type" name="type" className="mt-1.5" defaultValue="">
               <option value="">Choisir…</option>
               {TYPES_LOGEMENT.map((t) => (
                 <option key={t.value} value={t.value}>
                   {t.label}
                 </option>
               ))}
-            </select>
+            </SketchSelect>
           </F>
           <F id="loyer" label="Loyer mensuel ($ CA) *">
-            <Input id="loyer" name="loyer" type="number" inputMode="numeric" className="mt-1 h-11" />
+            <Input
+              id="loyer"
+              name="loyer"
+              type="number"
+              inputMode="numeric"
+              className="mt-1 h-11"
+            />
           </F>
           <F id="ville" label="Municipalité *">
             <Input id="ville" name="ville" maxLength={80} className="mt-1 h-11" />
@@ -205,18 +219,31 @@ function Deposer() {
             <Input id="mrc" name="mrc" maxLength={80} className="mt-1 h-11" />
           </F>
           <F id="chambres" label="Nombre de chambres *">
-            <Input id="chambres" name="chambres" type="number" min={0} defaultValue={1} className="mt-1 h-11" />
+            <Input
+              id="chambres"
+              name="chambres"
+              type="number"
+              min={0}
+              defaultValue={1}
+              className="mt-1 h-11"
+            />
           </F>
           <F id="animaux" label="Animaux">
-            <select id="animaux" name="animaux" className={sel} defaultValue="non précisé">
+            <SketchSelect id="animaux" name="animaux" className="mt-1.5" defaultValue="non précisé">
               <option value="oui">Acceptés</option>
               <option value="non">Refusés</option>
               <option value="non précisé">Non précisé</option>
-            </select>
+            </SketchSelect>
           </F>
         </div>
         <F id="description" label="Description *">
-          <Textarea id="description" name="description" maxLength={2000} rows={5} className="mt-1" />
+          <Textarea
+            id="description"
+            name="description"
+            maxLength={2000}
+            rows={5}
+            className="mt-1"
+          />
         </F>
         <F id="contact" label="Coordonnées (facultatif)">
           <Input id="contact" name="contact" maxLength={150} className="mt-1 h-11" />
@@ -225,13 +252,11 @@ function Deposer() {
           <Input id="url" name="url" type="url" maxLength={500} className="mt-1 h-11" />
         </F>
         {formError && (
-          <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-semibold text-destructive">{formError}</p>
+          <p className="sketch-radius border-2 border-destructive/40 bg-destructive/10 px-3 py-2 text-sm font-bold text-destructive">
+            {formError}
+          </p>
         )}
-        <Button
-          type="submit"
-          className="h-12 w-full bg-accent font-bold text-accent-foreground hover:bg-accent/90"
-          disabled={pending}
-        >
+        <Button type="submit" className="h-12 w-full text-base" disabled={pending}>
           {pending
             ? "Enregistrement…"
             : loggedIn

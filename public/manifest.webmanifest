@@ -6,8 +6,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#fbf7ed",
-  "theme_color": "#315c42",
+  "background_color": "#fbf6ec",
+  "theme_color": "#8a5a34",
   "icons": [
     {
       "src": "/favicon.svg",
@@ -21,7 +21,13 @@
       "name": "Trouver un logement",
       "short_name": "Trouver",
       "url": "/logements",
-      "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "icons": [
+        {
+          "src": "/favicon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
     }
   ]
 }

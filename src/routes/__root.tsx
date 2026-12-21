@@ -18,6 +18,7 @@ import { FavoritesProvider } from "../hooks/use-favorites";
 import { ListingsProvider } from "../hooks/use-listings";
 import { SiteHeader, MobileNav, SiteFooter } from "../components/app/site-chrome";
 import { AppPageBackground } from "../components/app/app-background";
+import { Button } from "../components/ui/button";
 import { Toaster } from "../components/ui/sonner";
 
 /** Pages internes de l'appli : favoris, annonces, compte. */
@@ -27,18 +28,17 @@ const isInternalPage = (pathname: string) =>
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page introuvable</h2>
+    <div className="flex min-h-screen items-center justify-center px-4 py-16">
+      <div className="sketch-card w-full max-w-md -rotate-1 bg-card p-8 text-center">
+        <h1 className="font-display text-7xl font-black text-accent">404</h1>
+        <h2 className="mt-4 font-display text-xl font-extrabold text-foreground">
+          Page introuvable
+        </h2>
         <p className="mt-2 text-sm text-muted-foreground">Cette page n'existe pas ou a déménagé.</p>
         <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Retour à l'accueil
-          </Link>
+          <Button asChild>
+            <Link to="/">Retour à l'accueil</Link>
+          </Button>
         </div>
       </div>
     </div>
@@ -53,30 +53,26 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+    <div className="flex min-h-screen items-center justify-center px-4 py-16">
+      <div className="sketch-card w-full max-w-md rotate-1 bg-card p-8 text-center">
+        <h1 className="font-display text-xl font-extrabold tracking-tight text-foreground">
           La page n'a pas pu s'afficher
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Un problème est survenu. Réessayez ou revenez à l'accueil.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
+          <Button
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Réessayer
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Retour à l'accueil
-          </a>
+          </Button>
+          <Button variant="outline" asChild>
+            <a href="/">Retour à l'accueil</a>
+          </Button>
         </div>
       </div>
     </div>
@@ -89,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "google-adsense-account", content: "ca-pub-3139296040475903" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#315c42" },
+      { name: "theme-color", content: "#8a5a34" },
       { title: "LOCAUX LOCO — Se loger, sans virer fou !" },
       {
         name: "description",
@@ -113,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=Nunito:wght@400;600;700;800;900&family=Caveat:wght@600;700&display=swap",
       },
     ],
   }),
@@ -145,7 +141,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <ListingsProvider>
         <FavoritesProvider>
-          <div className="relative flex min-h-screen flex-col bg-background font-sans text-foreground">
+          <div className="relative flex min-h-screen flex-col font-sans text-foreground">
             {isInternalPage(pathname) ? <AppPageBackground /> : null}
             <SiteHeader />
             <main className="relative z-10 flex-1 pb-24 md:pb-0">
