@@ -132,148 +132,96 @@ export function TriplexSketch({
   );
 }
 
-/** Pancarte compacte pour l'en-tête : crochet, deux fils, bande rouge et slogan au crayon. */
+/**
+ * La pancarte validée du début, version compacte pour l'en-tête :
+ * panneau blanc à cadre rouge, bande rouge, slogan en barres et piquet de bois.
+ */
 export function HeaderSign({ className = "" }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 300 140"
+      viewBox="0 0 240 330"
       className={className}
       role="img"
-      aria-label="LOCAUX LOCO — se loger, sans virer fou !"
-      fill="none"
+      aria-label="Pancarte LOCAUX LOCO — se loger, sans virer fou !"
     >
-      <circle cx="150" cy="4" r="2.8" className="fill-ink" />
-      <path d="M141 4h18" className="stroke-ink" strokeWidth="2.6" strokeLinecap="round" />
-      <path
-        d="M150 8 24 33M150 8 276 33"
-        className="stroke-ink"
-        strokeWidth="2"
-        strokeLinecap="round"
+      <rect x="110" y="236" width="20" height="86" className="fill-wood" />
+      <rect x="110" y="236" width="7" height="86" className="fill-wood-light" />
+      <rect x="103" y="314" width="34" height="9" rx="4" className="fill-wood-dark" />
+      <rect
+        x="8"
+        y="8"
+        width="224"
+        height="232"
+        rx="8"
+        className="fill-card stroke-accent"
+        strokeWidth="8"
       />
-      <g transform="rotate(-1.4 150 90)">
-        <path
-          d="M22 34 C 90 31 214 35 280 30 L283 128 C 210 131 96 127 19 131 Z"
-          className="fill-card stroke-ink"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M30 42 C 100 39 204 43 271 38 L273 89 C 200 92 102 88 28 92 Z"
-          className="fill-accent"
-        />
-        <path
-          d="M29 88 C 102 86 202 90 272 86 L273 121 C 206 124 98 120 28 123 Z"
-          className="fill-card"
-        />
-        <path d="M29 89 C 102 87 202 91 272 87" className="stroke-ink" strokeWidth="1.8" />
-        <text
-          x="150"
-          y="73"
-          textAnchor="middle"
-          className="fill-accent-foreground font-display"
-          fontSize="31"
-          fontWeight="900"
-          letterSpacing="0.4"
-        >
-          LOCAUX LOCO
-        </text>
-        <text
-          x="150"
-          y="115"
-          textAnchor="middle"
-          className="fill-ink font-script"
-          fontSize="30"
-          fontWeight="700"
-        >
-          sans virer fou !
-        </text>
-      </g>
+      <path d="M14 20a6 6 0 0 1 6-6h200a6 6 0 0 1 6 6v54H14z" className="fill-accent" />
+      <path d="M40 128h160v16H40zM58 168h124v14H58z" className="fill-ink" opacity=".85" />
+      <path d="M120 206l9 7-9 7-9-7z" className="fill-accent" />
     </svg>
   );
 }
 
-/** Grande pancarte du hero : bordure blanche, bande rouge, crochets/fils, légère rotation. */
+/**
+ * La grande pancarte du hero — le dessin validé du début : panneau blanc à cadre rouge,
+ * bande rouge « LOCAUX LOCO », slogan en lettres noires, losange rouge et piquet de bois.
+ */
 export function HeroSign({ className = "" }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 300 330"
+      viewBox="0 0 240 330"
       className={className}
       role="img"
-      aria-label="Pancarte LOCAUX LOCO — À louer — se loger, sans virer fou !"
-      fill="none"
+      aria-label="Pancarte LOCAUX LOCO — se loger, sans virer fou !"
     >
-      <circle cx="150" cy="5" r="3" className="fill-ink" />
-      <path
-        d="M139 7 C 141 20 159 20 161 7"
-        className="stroke-ink"
-        strokeWidth="3"
-        strokeLinecap="round"
+      <rect x="110" y="236" width="20" height="86" className="fill-wood" />
+      <rect x="110" y="236" width="7" height="86" className="fill-wood-light" />
+      <rect x="103" y="314" width="34" height="9" rx="4" className="fill-wood-dark" />
+      <rect
+        x="8"
+        y="8"
+        width="224"
+        height="232"
+        rx="8"
+        className="fill-card stroke-accent"
+        strokeWidth="6"
       />
-      <path
-        d="M150 18 L46 64 M150 18 L254 64"
-        className="stroke-ink"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <g transform="rotate(-2 150 185)">
-        <path
-          d="M20 62 C 90 58 214 63 280 56 L284 300 C 208 304 94 299 18 303 Z"
-          className="fill-card stroke-ink"
-          strokeWidth="3.5"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M29 71 C 100 67 204 72 271 65 L274 291 C 204 295 98 291 27 294 Z"
-          className="fill-accent"
-        />
-        <path
-          d="M29 186 C 100 182 204 187 271 180 L274 291 C 204 295 98 291 27 294 Z"
-          className="fill-card"
-        />
-        <path d="M29 186 C 100 182 204 187 271 180" className="stroke-ink" strokeWidth="2.2" />
-        <text
-          x="150"
-          y="116"
-          textAnchor="middle"
-          className="fill-accent-foreground font-display"
-          fontSize="31"
-          fontWeight="900"
-          letterSpacing="0.4"
-        >
-          LOCAUX LOCO
-        </text>
-        <text
-          x="150"
-          y="145"
-          textAnchor="middle"
-          className="fill-accent-foreground font-display"
-          fontSize="13"
-          fontWeight="800"
-          letterSpacing="5.5"
-        >
-          À LOUER
-        </text>
-        <text
-          x="150"
-          y="228"
-          textAnchor="middle"
-          className="fill-ink font-script"
-          fontSize="40"
-          fontWeight="700"
-        >
-          se loger,
-        </text>
-        <text
-          x="150"
-          y="272"
-          textAnchor="middle"
-          className="fill-ink font-script"
-          fontSize="36"
-          fontWeight="700"
-        >
-          sans virer fou !
-        </text>
-      </g>
+      <path d="M14 20a6 6 0 0 1 6-6h200a6 6 0 0 1 6 6v54H14z" className="fill-accent" />
+      <text
+        x="120"
+        y="55"
+        textAnchor="middle"
+        className="fill-accent-foreground font-sans"
+        fontSize="25"
+        fontWeight="900"
+        letterSpacing="0.5"
+      >
+        LOCAUX LOCO
+      </text>
+      <text
+        x="120"
+        y="140"
+        textAnchor="middle"
+        className="fill-ink font-sans"
+        fontSize="26"
+        fontWeight="900"
+        letterSpacing="-0.3"
+      >
+        SE LOGER,
+      </text>
+      <text
+        x="120"
+        y="182"
+        textAnchor="middle"
+        className="fill-ink font-sans"
+        fontSize="23.5"
+        fontWeight="900"
+        letterSpacing="-0.4"
+      >
+        SANS VIRER FOU!
+      </text>
+      <path d="M120 206l9 7-9 7-9-7z" className="fill-accent" />
     </svg>
   );
 }

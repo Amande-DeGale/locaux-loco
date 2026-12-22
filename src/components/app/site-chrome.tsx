@@ -42,9 +42,12 @@ export function SiteHeader() {
         <Link
           to="/"
           aria-label="LOCAUX LOCO — Accueil"
-          className="group flex min-w-0 shrink-0 items-center"
+          className="group flex min-w-0 shrink-0 items-center gap-2"
         >
-          <HeaderSign className="h-[62px] w-auto drop-shadow-[3px_4px_0_oklch(0.2_0.04_40/0.35)] transition-transform duration-200 group-hover:-rotate-1 md:h-[70px]" />
+          <HeaderSign className="h-[58px] w-auto drop-shadow-[3px_4px_0_oklch(0.2_0.04_40/0.35)] transition-transform duration-200 group-hover:-rotate-1 md:h-[64px]" />
+          <span className="font-display text-[1.05rem] leading-none font-black tracking-tight md:text-xl">
+            LOCAUX LOCO
+          </span>
         </Link>
         <div className="hidden items-center gap-3 md:flex">
           <span className="font-script -rotate-1 text-lg text-primary-foreground/95">

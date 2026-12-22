@@ -70,7 +70,7 @@ function Index() {
         <div className="relative z-10 mx-auto max-w-6xl px-4 pt-3 pb-12 md:pt-9 md:pb-20">
           <div className="mx-auto max-w-2xl text-center">
             <h1 className="sr-only">LOCAUX LOCO — Se loger, sans virer fou !</h1>
-            <HeroSign className="mx-auto w-[196px] -rotate-[1.5deg] drop-shadow-[5px_7px_0_oklch(0.35_0.09_45/0.22)] sm:w-[292px]" />
+            <HeroSign className="mx-auto w-[232px] -rotate-[1.5deg] drop-shadow-[5px_7px_0_oklch(0.35_0.09_45/0.22)] sm:w-[300px]" />
             <p className="mx-auto mt-3 max-w-xl text-[0.95rem] font-bold text-primary sm:mt-5 sm:text-lg">
               Appartements, maisons et chalets à louer partout au Québec.
             </p>
@@ -143,8 +143,8 @@ function Index() {
                 Une app utile pour les deux côtés
               </h2>
               <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-                Les locataires paient peu pour chercher plus facilement. Les propriétaires paient
-                davantage pour publier et gérer leurs annonces.
+                Deux abonnements simples : un pour chercher un logement, un pour publier une
+                annonce.
               </p>
             </div>
             <span className="sketch-radius-tag w-fit -rotate-1 border-2 border-primary/60 bg-secondary px-3 py-1.5 text-xs font-extrabold text-primary">

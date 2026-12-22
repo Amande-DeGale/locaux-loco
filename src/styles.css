@@ -144,10 +144,13 @@
     background-color: var(--color-background);
     scroll-padding-top: 6.5rem;
     scroll-padding-bottom: 6rem;
+    /* Aucun défilement latéral possible, même avec un texte agrandi ou un zoom. */
+    overflow-x: clip;
   }
 
   body {
     min-height: 100dvh;
+    overflow-x: clip;
     background-color: var(--color-background);
     /* Papier crème : grain fin (bruit SVG) + deux taches de papier très douces. */
     background-image:

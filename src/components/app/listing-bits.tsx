@@ -92,9 +92,7 @@ export function DemoPhoto({
   const photoWiki = usePhotoVilleWikipedia(a.ville, index === 0 && !photoAnnonce && !photoStatique);
   const photo = photoAnnonce ?? photoStatique ?? photoWiki;
   if (photo) {
-    const legende = photoAnnonce
-      ? `Photo ${index + 1}`
-      : `Photo de ${a.ville ?? "la ville"}${photoWiki ? " · Wikipédia" : ""}`;
+    const legende = photoAnnonce ? `Photo ${index + 1}` : `Photo de ${a.ville ?? "la ville"}`;
     return (
       <div className={`relative overflow-hidden ${className}`}>
         <img
@@ -137,21 +135,13 @@ export function VignetteAnnonce({ a, className = "" }: { a: Annonce; className?:
 
   if (photo) {
     return (
-      <div className={`relative overflow-hidden border-2 border-ink bg-secondary ${className}`}>
+      <div className={`overflow-hidden border-2 border-ink bg-secondary ${className}`}>
         <img
           src={photo}
           alt={photoAnnonce ? `Photo de l'annonce — ${ville}` : ville}
           className="h-full w-full object-cover"
           loading="lazy"
         />
-        {photoWiki ? (
-          <span
-            title="Photo : Wikipédia / Wikimedia Commons"
-            className="pointer-events-none absolute inset-x-0 bottom-0 bg-card/85 text-center text-[8px] leading-3 font-bold text-ink"
-          >
-            Wikipédia
-          </span>
-        ) : null}
       </div>
     );
   }
@@ -200,7 +190,7 @@ export function ListingCard({ a }: { a: Annonce }) {
         className="sketch-radius-sm h-[68px] w-[68px] sm:h-[72px] sm:w-[72px]"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1 pr-12 sm:gap-1.5 sm:pr-14">
-        <h3 className="font-display text-base leading-snug font-extrabold sm:text-lg">
+        <h3 className="font-display text-base leading-snug font-extrabold break-words sm:text-lg">
           <Link
             to="/logements/$id"
             params={{ id: a.id }}
@@ -210,7 +200,7 @@ export function ListingCard({ a }: { a: Annonce }) {
           </Link>
         </h3>
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-          <p className="font-display text-[1.35rem] leading-none font-black whitespace-nowrap text-accent sm:text-2xl">
+          <p className="font-display text-[1.35rem] leading-none font-black text-accent sm:text-2xl">
             {formatLoyer(a.loyer_mensuel_cad)}
           </p>
           <p className="flex min-w-0 items-center gap-1 text-sm font-semibold text-muted-foreground">
