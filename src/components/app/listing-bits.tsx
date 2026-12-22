@@ -1,5 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { BedDouble, CalendarDays, Heart, MapPin, PawPrint, ShieldQuestion } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  BedDouble,
+  CalendarDays,
+  Heart,
+  Home,
+  MapPin,
+  PawPrint,
+  ShieldQuestion,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   animauxLabel,
@@ -11,7 +20,7 @@ import {
   type StatutAnnonce,
 } from "../../data/listings";
 import { useFavorites } from "../../hooks/use-favorites";
-import { photoVille } from "../../data/villes-photos";
+import { photoVille, photoVilleWikipedia } from "../../data/villes-photos";
 import { TriplexSketch } from "./sketches";
 
 export function DemoBadge() {
@@ -50,6 +59,23 @@ export function lieu(a: Annonce) {
   return parts.length ? parts.join(", ") : NP;
 }
 
+/** Va chercher (une seule fois par ville, en cache) la photo Wikipédia de la ville. */
+function usePhotoVilleWikipedia(ville: string | null | undefined, actif: boolean) {
+  const [photo, setPhoto] = useState<string | null>(null);
+  useEffect(() => {
+    setPhoto(null);
+    if (!actif || !ville) return;
+    let vivant = true;
+    void photoVilleWikipedia(ville).then((url) => {
+      if (vivant) setPhoto(url);
+    });
+    return () => {
+      vivant = false;
+    };
+  }, [ville, actif]);
+  return photo;
+}
+
 export function DemoPhoto({
   a,
   index = 0,
@@ -60,20 +86,20 @@ export function DemoPhoto({
   className?: string;
 }) {
   // Photo de l'annonce si elle en a une, sinon photo de sa ville (1re image
-  // seulement), sinon le croquis de triplex au crayon.
+  // seulement : liste fixe puis Wikipédia), sinon le croquis de triplex.
   const photoAnnonce = a.photos?.[index] ?? null;
-  const photo = photoAnnonce ?? (index === 0 ? photoVille(a.ville) : null);
+  const photoStatique = photoAnnonce ? null : index === 0 ? photoVille(a.ville) : null;
+  const photoWiki = usePhotoVilleWikipedia(a.ville, index === 0 && !photoAnnonce && !photoStatique);
+  const photo = photoAnnonce ?? photoStatique ?? photoWiki;
   if (photo) {
-    const legende = photoAnnonce ? `Photo ${index + 1}` : `Photo de ${a.ville ?? "la ville"}`;
+    const legende = photoAnnonce
+      ? `Photo ${index + 1}`
+      : `Photo de ${a.ville ?? "la ville"}${photoWiki ? " · Wikipédia" : ""}`;
     return (
       <div className={`relative overflow-hidden ${className}`}>
         <img
           src={photo}
-          alt={
-            photoAnnonce
-              ? `Photo de l'annonce : ${a.titre}`
-              : `Photo de la ville de ${a.ville ?? ""}`
-          }
+          alt={photoAnnonce ? `Photo de l'annonce : ${a.titre}` : (a.ville ?? "Photo de la ville")}
           className="h-full w-full object-cover"
           loading="lazy"
         />
@@ -92,9 +118,51 @@ export function DemoPhoto({
       }
     >
       <TriplexSketch className="h-full w-full p-2 text-ink/85" />
-      <span className="font-display absolute bottom-2 left-2 -rotate-2 rounded-[7px_11px_6px_12px] border-2 border-ink bg-card px-2.5 py-0.5 text-[11px] font-extrabold text-ink shadow-[2px_2px_0_var(--wood-dark)]">
-        {a.est_demo ? "Photo fictive" : "Sans photo"}
-      </span>
+      {a.est_demo ? (
+        <span className="font-display absolute bottom-2 left-2 -rotate-2 rounded-[7px_11px_6px_12px] border-2 border-ink bg-card px-2.5 py-0.5 text-[11px] font-extrabold text-ink shadow-[2px_2px_0_var(--wood-dark)]">
+          Photo fictive
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/** Petite vignette carrée d'une annonce : photo de l'annonce, sinon photo de la ville. */
+export function VignetteAnnonce({ a, className = "" }: { a: Annonce; className?: string }) {
+  const photoAnnonce = a.photos?.[0] ?? null;
+  const photoStatique = photoAnnonce ? null : photoVille(a.ville);
+  const photoWiki = usePhotoVilleWikipedia(a.ville, !photoAnnonce && !photoStatique);
+  const photo = photoAnnonce ?? photoStatique ?? photoWiki;
+  const ville = a.ville?.trim() || "la ville";
+
+  if (photo) {
+    return (
+      <div className={`relative overflow-hidden border-2 border-ink bg-secondary ${className}`}>
+        <img
+          src={photo}
+          alt={photoAnnonce ? `Photo de l'annonce — ${ville}` : ville}
+          className="h-full w-full object-cover"
+          loading="lazy"
+        />
+        {photoWiki ? (
+          <span
+            title="Photo : Wikipédia / Wikimedia Commons"
+            className="pointer-events-none absolute inset-x-0 bottom-0 bg-card/85 text-center text-[8px] leading-3 font-bold text-ink"
+          >
+            Wikipédia
+          </span>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`notebook-paper relative flex items-center justify-center overflow-hidden border-2 border-ink ${className}`}
+      role="img"
+      aria-label={a.ville ? `Photo de ${a.ville} indisponible` : "Photo indisponible"}
+    >
+      <Home className="h-7 w-7 text-ink/45" strokeWidth={2.2} aria-hidden="true" />
     </div>
   );
 }
@@ -125,17 +193,14 @@ export function FavoriteButton({ a, className = "" }: { a: Annonce; className?: 
 
 export function ListingCard({ a }: { a: Annonce }) {
   return (
-    <article className="sketch-radius group relative flex flex-col overflow-hidden border-[2.5px] border-ink bg-card text-card-foreground shadow-sign">
-      <span aria-hidden="true" className="tape-strip" />
-      <div className="relative">
-        <DemoPhoto a={a} className="aspect-[16/10] w-full border-b-2 border-ink/60" />
-        <FavoriteButton a={a} className="absolute right-2.5 top-3 z-10" />
-      </div>
-      <div className="flex flex-1 flex-col gap-2.5 p-4">
-        <p className="font-display text-[1.65rem] leading-none font-black whitespace-nowrap text-accent">
-          {formatLoyer(a.loyer_mensuel_cad)}
-        </p>
-        <h3 className="font-display text-lg leading-snug font-extrabold">
+    <article className="sketch-radius group relative flex items-stretch gap-3 border-[2.5px] border-ink bg-card p-3 text-card-foreground shadow-sign sm:gap-4 sm:p-4">
+      <FavoriteButton a={a} className="absolute top-2.5 right-2.5 z-10 sm:top-3 sm:right-3" />
+      <VignetteAnnonce
+        a={a}
+        className="sketch-radius-sm h-[68px] w-[68px] sm:h-[72px] sm:w-[72px]"
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-1 pr-12 sm:gap-1.5 sm:pr-14">
+        <h3 className="font-display text-base leading-snug font-extrabold sm:text-lg">
           <Link
             to="/logements/$id"
             params={{ id: a.id }}
@@ -144,11 +209,16 @@ export function ListingCard({ a }: { a: Annonce }) {
             {a.titre}
           </Link>
         </h3>
-        <p className="flex items-center gap-1 text-sm font-semibold text-muted-foreground">
-          <MapPin className="h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />{" "}
-          {lieu(a)}
-        </p>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold text-foreground/80">
+        <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+          <p className="font-display text-[1.35rem] leading-none font-black whitespace-nowrap text-accent sm:text-2xl">
+            {formatLoyer(a.loyer_mensuel_cad)}
+          </p>
+          <p className="flex min-w-0 items-center gap-1 text-sm font-semibold text-muted-foreground">
+            <MapPin className="h-4 w-4 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+            <span>{lieu(a)}</span>
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-x-3.5 gap-y-0.5 text-[13px] font-bold text-foreground/80">
           <span className="flex items-center gap-1">
             <BedDouble className="h-4 w-4" strokeWidth={2.1} aria-hidden="true" />
             {a.chambres == null ? NP : `${a.chambres} ch.`}
@@ -159,23 +229,17 @@ export function ListingCard({ a }: { a: Annonce }) {
             {animauxLabel(a.animaux_statut)}
           </span>
         </div>
-        <p className="line-clamp-2 text-sm text-muted-foreground">
-          {a.description ?? "Description : non précisée."}
-        </p>
-        {a.source_nom && (
-          <p
-            className="truncate text-[11px] font-bold text-muted-foreground/90"
-            title={a.source_nom}
-          >
-            Source : {a.source_nom}
-          </p>
-        )}
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-ink/20 pt-2 text-xs text-muted-foreground">
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground">
+          <VerificationBadge a={a} />
+          {a.source_nom && (
+            <span className="truncate font-bold" title={a.source_nom}>
+              Source : {a.source_nom}
+            </span>
+          )}
           <span className="flex items-center gap-1">
             <CalendarDays className="h-3.5 w-3.5" strokeWidth={2.1} aria-hidden="true" />
-            Publiée : {formatDate(a.date_publication_source)}
+            {formatDate(a.date_publication_source)}
           </span>
-          <VerificationBadge a={a} />
         </div>
       </div>
     </article>

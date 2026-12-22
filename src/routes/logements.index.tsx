@@ -333,14 +333,14 @@ function Recherche() {
             {renderFiltres("d")}
           </div>
         </aside>
-        <div>
+        <div className="min-w-0">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <p className="font-display text-lg font-bold" aria-live="polite">
               {nbTotal == null
                 ? "Chargement des logements…"
                 : `${nbTotal} logement${nbTotal > 1 ? "s" : ""}`}
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button variant="outline" className="h-11 md:hidden" onClick={() => setOpen(true)}>
                 <SlidersHorizontal className="h-4 w-4" /> Filtres
                 {nbFiltres ? ` (${nbFiltres})` : ""}
@@ -378,7 +378,7 @@ function Recherche() {
             etatVide
           ) : (
             <>
-              <div className="cards-sketch grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="flex flex-col gap-3 sm:gap-4">
                 {results.map((a) => (
                   <ListingCard key={a.id} a={a} />
                 ))}

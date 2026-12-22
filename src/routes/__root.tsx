@@ -89,13 +89,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "LOCAUX LOCO — Se loger, sans virer fou !" },
       {
         name: "description",
-        content: "Trouvez un logement à louer au Québec : appartements, plex, maisons et chalets.",
+        content: "Trouvez un logement à louer au Québec : appartements, maisons et chalets.",
       },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "LOCAUX LOCO — Se loger, sans virer fou !" },
       {
         property: "og:description",
-        content: "Trouvez un logement à louer au Québec : appartements, plex, maisons et chalets.",
+        content: "Trouvez un logement à louer au Québec : appartements, maisons et chalets.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

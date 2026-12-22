@@ -74,9 +74,9 @@ function Favoris() {
       </p>
       <div className="mt-6">
         {!ready ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="flex flex-col gap-3 sm:gap-4">
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="sketch-radius h-80 border-2 border-ink/25 bg-card" />
+              <Skeleton key={i} className="sketch-radius h-24 border-2 border-ink/25 bg-card" />
             ))}
           </div>
         ) : list.length === 0 ? (
@@ -98,7 +98,7 @@ function Favoris() {
             </div>
           </div>
         ) : (
-          <div className="cards-sketch grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="flex flex-col gap-3 sm:gap-4">
             {list.map((a) => (
               <ListingCard key={a.id} a={a} />
             ))}

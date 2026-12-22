@@ -27,7 +27,7 @@ export interface Annonce {
 export const TYPES_LOGEMENT: { value: TypeLogement; label: string }[] = [
   { value: "appartement", label: "Appartement" },
   { value: "maison", label: "Maison" },
-  { value: "duplex", label: "Duplex / plex" },
+  { value: "duplex", label: "Duplex" },
   { value: "chalet", label: "Chalet" },
   { value: "condo", label: "Condo" },
   { value: "chambre", label: "Chambre" },
@@ -69,7 +69,8 @@ export const ANNONCES_DEMO: Annonce[] = [
     mrc_region: "MRC de Matawinie",
     code_postal: null,
     animaux_statut: "non précisé",
-    description: "Chalet fictif entouré d'arbres, poêle à bois. Exemple de démonstration seulement.",
+    description:
+      "Chalet fictif entouré d'arbres, poêle à bois. Exemple de démonstration seulement.",
     photos: [],
     source_nom: SOURCE_DEMO,
     source_url: null,
@@ -183,7 +184,8 @@ export const ANNONCES_DEMO: Annonce[] = [
     mrc_region: "Outaouais",
     code_postal: "J8X 2B3",
     animaux_statut: "oui",
-    description: "Logement fictif près de la rivière, stationnement simple. Démonstration seulement.",
+    description:
+      "Logement fictif près de la rivière, stationnement simple. Démonstration seulement.",
     photos: [],
     source_nom: SOURCE_DEMO,
     source_url: null,
@@ -278,7 +280,8 @@ export const ANNONCES_DEMO: Annonce[] = [
     mrc_region: "Montérégie",
     code_postal: "J4K 2A1",
     animaux_statut: "oui",
-    description: "Grand logement fictif, deux salles de bain dans le récit seulement. Rien n'est disponible.",
+    description:
+      "Grand logement fictif, deux salles de bain dans le récit seulement. Rien n'est disponible.",
     photos: [],
     source_nom: SOURCE_DEMO,
     source_url: null,
@@ -340,14 +343,20 @@ export const NP = "Non précisé";
 export const formatLoyer = (n: number | null) =>
   n == null
     ? NP
-    : new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 }).format(n) +
-      " / mois";
+    : new Intl.NumberFormat("fr-CA", {
+        style: "currency",
+        currency: "CAD",
+        maximumFractionDigits: 0,
+      }).format(n) + " / mois";
 
 export const formatDate = (iso: string | null) =>
   iso
-    ? new Intl.DateTimeFormat("fr-CA", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
-        new Date(iso),
-      )
+    ? new Intl.DateTimeFormat("fr-CA", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(iso))
     : NP;
 
 export const animauxLabel = (s: AnimauxStatut) =>
@@ -364,7 +373,12 @@ export interface Filtres {
   tri?: "prix" | "recent";
 }
 
-const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const norm = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
 
 export function filtrerAnnonces(list: Annonce[], f: Filtres): Annonce[] {
   let r = list.filter((a) => {
@@ -381,9 +395,13 @@ export function filtrerAnnonces(list: Annonce[], f: Filtres): Annonce[] {
     return true;
   });
   if (f.tri === "prix") {
-    r = [...r].sort((a, b) => (a.loyer_mensuel_cad ?? Infinity) - (b.loyer_mensuel_cad ?? Infinity));
+    r = [...r].sort(
+      (a, b) => (a.loyer_mensuel_cad ?? Infinity) - (b.loyer_mensuel_cad ?? Infinity),
+    );
   } else {
-    r = [...r].sort((a, b) => (b.date_publication_source ?? "").localeCompare(a.date_publication_source ?? ""));
+    r = [...r].sort((a, b) =>
+      (b.date_publication_source ?? "").localeCompare(a.date_publication_source ?? ""),
+    );
   }
   return r;
 }

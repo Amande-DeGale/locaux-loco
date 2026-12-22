@@ -70,7 +70,7 @@ type Props = {
 
 type Status = "idle" | "loading" | "ready" | "error" | "success";
 
-/** Au-delà de ce délai, on cesse d'afficher « Chargement du paiement… ». */
+/** Au-delà de ce délai, on affiche le message d'erreur au lieu d'attendre sans fin. */
 const LOADING_TIMEOUT_MS = 10_000;
 
 export function PayPalSubscribeButton({ planId, label, variant = "light" }: Props) {
@@ -159,11 +159,6 @@ export function PayPalSubscribeButton({ planId, label, variant = "light" }: Prop
         </p>
       ) : null}
       <div ref={containerRef} className="min-h-[45px]" />
-      {status === "loading" && (
-        <p className={`text-xs ${variant === "dark" ? "opacity-70" : "text-muted-foreground"}`}>
-          Chargement du paiement…
-        </p>
-      )}
       {status === "error" && (
         <p className="text-xs font-semibold text-destructive">
           Paiement indisponible pour le moment. Réessaie plus tard.

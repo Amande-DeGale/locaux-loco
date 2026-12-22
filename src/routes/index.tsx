@@ -72,7 +72,7 @@ function Index() {
             <h1 className="sr-only">LOCAUX LOCO — Se loger, sans virer fou !</h1>
             <HeroSign className="mx-auto w-[196px] -rotate-[1.5deg] drop-shadow-[5px_7px_0_oklch(0.35_0.09_45/0.22)] sm:w-[292px]" />
             <p className="mx-auto mt-3 max-w-xl text-[0.95rem] font-bold text-primary sm:mt-5 sm:text-lg">
-              Appartements, plex, maisons et chalets à louer partout au Québec.
+              Appartements, maisons et chalets à louer partout au Québec.
             </p>
             <div className="mt-3 flex flex-wrap justify-center gap-1.5 text-[11px] font-extrabold text-primary sm:mt-4 sm:gap-2 sm:text-xs">
               <span className={`${chipClass} -rotate-1`}>Recherche simple</span>
@@ -131,7 +131,112 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-4 px-4 py-8 sm:grid-cols-3">
+      {/* Abonnement : juste sous la barre de recherche, avant les annonces */}
+      <section className="mx-auto max-w-6xl px-4 pt-6 pb-2 md:pt-8">
+        <div className="sketch-card paper-grain bg-card p-6 md:p-8">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest text-accent">
+                <Sparkles className="h-4 w-4" strokeWidth={2.2} /> Offre de départ
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-black md:text-3xl">
+                Une app utile pour les deux côtés
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+                Les locataires paient peu pour chercher plus facilement. Les propriétaires paient
+                davantage pour publier et gérer leurs annonces.
+              </p>
+            </div>
+            <span className="sketch-radius-tag w-fit -rotate-1 border-2 border-primary/60 bg-secondary px-3 py-1.5 text-xs font-extrabold text-primary">
+              Paiement sécurisé PayPal
+            </span>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="sketch-radius border-2 border-ink/60 bg-background p-5 shadow-[3px_3px_0_oklch(0.55_0.05_75/0.25)]">
+              <p className="text-sm font-extrabold text-muted-foreground">Pour les locataires</p>
+              <p className="mt-2 font-display text-3xl font-black text-primary">
+                2,99 $
+                <span className="font-sans text-sm font-bold text-muted-foreground"> / mois</span>
+              </p>
+              <PayPalSubscribeButton
+                planId="P-11S74810V4581612CNMSU4BQ"
+                label="S'abonner — locataire"
+                variant="light"
+              />
+            </div>
+            <div className="sketch-radius rotate-[0.5deg] border-2 border-ink bg-primary p-5 text-primary-foreground shadow-[3px_3px_0_var(--wood-dark)]">
+              <p className="text-sm font-extrabold opacity-80">Pour les propriétaires</p>
+              <p className="mt-2 font-display text-3xl font-black">
+                19,99 $<span className="font-sans text-sm font-bold opacity-80"> / mois</span>
+              </p>
+              <PayPalSubscribeButton
+                planId="P-18260323W33530006NMSU7BI"
+                label="S'abonner — propriétaire"
+                variant="dark"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-8 md:py-10">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <div className="relative inline-block">
+            <h2 className="font-display text-2xl font-black md:text-3xl">Dernières annonces</h2>
+            <SketchUnderline className="absolute -bottom-2 left-0 h-2.5 w-full text-accent/80" />
+          </div>
+          <Link
+            to="/logements"
+            className="shrink-0 pb-1 text-sm font-extrabold text-accent underline decoration-wavy decoration-2 underline-offset-4 hover:decoration-primary"
+          >
+            Tout voir →
+          </Link>
+        </div>
+        {recentes.length ? (
+          <div className="flex flex-col gap-3 sm:gap-4">
+            {recentes.map((a) => (
+              <ListingCard key={a.id} a={a} />
+            ))}
+          </div>
+        ) : (
+          <div className="sketch-card relative overflow-hidden bg-card p-8 text-center">
+            <TriplexSketch className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-[520px] max-w-none text-ink opacity-[0.08]" />
+            <div className="relative">
+              <p className="font-display text-xl font-extrabold">
+                Les nouvelles annonces arrivent ici.
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Lance une recherche pour voir tous les logements disponibles.
+              </p>
+              <Button asChild className="mt-5">
+                <Link to="/logements">Explorer les logements</Link>
+              </Button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-10">
+        <div className="sketch-card paper-grain grid items-center gap-6 bg-primary p-6 text-primary-foreground md:grid-cols-[1fr_auto] md:p-10">
+          <div>
+            <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-primary-foreground/85">
+              <Megaphone className="h-4 w-4" strokeWidth={2.2} /> Propriétaires
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-black md:text-3xl">
+              Un logement à louer ?
+            </h2>
+            <p className="mt-2 text-primary-foreground/90">
+              Déposez une annonce claire en quelques minutes : loyer, chambres, animaux, photos.
+            </p>
+          </div>
+          <Button asChild size="lg" className="h-12">
+            <Link to="/deposer">Déposer une annonce</Link>
+          </Button>
+        </div>
+      </section>
+
+      {/* Les trois cartes de présentation : tout en bas, juste avant le pied de page */}
+      <section className="mx-auto grid max-w-6xl gap-4 px-4 pt-2 pb-12 sm:grid-cols-3">
         {[
           {
             icon: ShieldCheck,
@@ -166,113 +271,6 @@ function Index() {
             <p className="mt-1 text-sm text-muted-foreground">{item.text}</p>
           </div>
         ))}
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-8 md:py-10">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <div className="relative inline-block">
-            <h2 className="font-display text-2xl font-black md:text-3xl">Dernières annonces</h2>
-            <SketchUnderline className="absolute -bottom-2 left-0 h-2.5 w-full text-accent/80" />
-          </div>
-          <Link
-            to="/logements"
-            className="shrink-0 pb-1 text-sm font-extrabold text-accent underline decoration-wavy decoration-2 underline-offset-4 hover:decoration-primary"
-          >
-            Tout voir →
-          </Link>
-        </div>
-        {recentes.length ? (
-          <div className="cards-sketch grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {recentes.map((a) => (
-              <ListingCard key={a.id} a={a} />
-            ))}
-          </div>
-        ) : (
-          <div className="sketch-card relative overflow-hidden bg-card p-8 text-center">
-            <TriplexSketch className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto w-[520px] max-w-none text-ink opacity-[0.08]" />
-            <div className="relative">
-              <p className="font-display text-xl font-extrabold">
-                Les nouvelles annonces arrivent ici.
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Lance une recherche pour voir tous les logements disponibles.
-              </p>
-              <Button asChild className="mt-5">
-                <Link to="/logements">Explorer les logements</Link>
-              </Button>
-            </div>
-          </div>
-        )}
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 pb-12">
-        <div className="sketch-card paper-grain grid items-center gap-6 bg-primary p-6 text-primary-foreground md:grid-cols-[1fr_auto] md:p-10">
-          <div>
-            <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-primary-foreground/85">
-              <Megaphone className="h-4 w-4" strokeWidth={2.2} /> Propriétaires
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-black md:text-3xl">
-              Un logement à louer ?
-            </h2>
-            <p className="mt-2 text-primary-foreground/90">
-              Déposez une annonce claire en quelques minutes : loyer, chambres, animaux, photos.
-            </p>
-          </div>
-          <Button asChild size="lg" className="h-12">
-            <Link to="/deposer">Déposer une annonce</Link>
-          </Button>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 pb-12">
-        <div className="sketch-card paper-grain bg-card p-6 md:p-8">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <p className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest text-accent">
-                <Sparkles className="h-4 w-4" strokeWidth={2.2} /> Offre de départ
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-black md:text-3xl">
-                Une app utile pour les deux côtés
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-                Les locataires paient peu pour chercher plus facilement. Les propriétaires paient
-                davantage pour publier et gérer leurs annonces.
-              </p>
-            </div>
-            <span className="sketch-radius-tag w-fit -rotate-1 border-2 border-primary/60 bg-secondary px-3 py-1.5 text-xs font-extrabold text-primary">
-              Paiement sécurisé PayPal
-            </span>
-          </div>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <div className="sketch-radius border-2 border-ink/60 bg-background p-5 shadow-[3px_3px_0_oklch(0.55_0.05_75/0.25)]">
-              <p className="text-sm font-extrabold text-muted-foreground">Pour les locataires</p>
-              <p className="mt-2 font-display text-3xl font-black text-primary">
-                2,99 $
-                <span className="font-sans text-sm font-bold text-muted-foreground"> / mois</span>
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                ou 29,99 $ / an · bientôt disponible
-              </p>
-              <PayPalSubscribeButton
-                planId="P-11S74810V4581612CNMSU4BQ"
-                label="S'abonner — locataire"
-                variant="light"
-              />
-            </div>
-            <div className="sketch-radius rotate-[0.5deg] border-2 border-ink bg-primary p-5 text-primary-foreground shadow-[3px_3px_0_var(--wood-dark)]">
-              <p className="text-sm font-extrabold opacity-80">Pour les propriétaires</p>
-              <p className="mt-2 font-display text-3xl font-black">
-                19,99 $<span className="font-sans text-sm font-bold opacity-80"> / mois</span>
-              </p>
-              <p className="mt-1 text-sm opacity-80">ou 199,99 $ / an · bientôt disponible</p>
-              <PayPalSubscribeButton
-                planId="P-18260323W33530006NMSU7BI"
-                label="S'abonner — propriétaire"
-                variant="dark"
-              />
-            </div>
-          </div>
-        </div>
       </section>
     </div>
   );
