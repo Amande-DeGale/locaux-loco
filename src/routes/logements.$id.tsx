@@ -60,6 +60,14 @@ function Fiche() {
   const { getById, ready, removeLocal, fetchByIds } = useListings();
   const navigate = useNavigate();
   const [fetching, setFetching] = useState(false);
+  // Id pour lequel la récupération par id a déjà été tentée (null = jamais).
+  // Sans ce drapeau, la page jetait « n'existe pas » au premier rendu
+  // (prête + pas en cache) avant même que l'effet de récupération ait pu
+  // tourner — l'effet ne pouvait donc jamais s'exécuter. Voir ci-dessous.
+  // On retient l'id tenté (et non un simple booléen) pour que la navigation
+  // d'une fiche à l'autre réarme correctement l'attente.
+  const [triedId, setTriedId] = useState<string | null>(null);
+  const tried = triedId === params.id;
   const a = fromLoader ?? getById(params.id);
 
   // Fiche ouverte directement (lien partagé, favori) : l'annonce n'est pas
@@ -69,7 +77,10 @@ function Fiche() {
       let cancelled = false;
       setFetching(true);
       void fetchByIds([params.id]).finally(() => {
-        if (!cancelled) setFetching(false);
+        if (!cancelled) {
+          setFetching(false);
+          setTriedId(params.id);
+        }
       });
       return () => {
         cancelled = true;
@@ -78,7 +89,14 @@ function Fiche() {
     return undefined;
   }, [ready, a, fromLoader, params.id, fetchByIds]);
 
-  if ((!ready || fetching) && !fromLoader && !a) {
+  // Annonce locale (cet appareil) : aucune récupération serveur possible,
+  // on ne l'attend pas — si elle n'est pas en cache, elle n'existe vraiment pas.
+  const isLocal = params.id.startsWith("local-");
+  // Tant que la récupération par id n'a pas été tentée, on attend au lieu de
+  // jeter « n'existe pas » : le jet synchrone au premier rendu empêchait
+  // l'effet ci-dessus de tourner (les effets ne s'exécutent qu'après un
+  // rendu réussi), donc les fiches hors 1re page ne pouvaient jamais se charger.
+  if ((!ready || fetching || (!a && !fromLoader && !tried && !isLocal)) && !fromLoader && !a) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center font-script text-2xl text-muted-foreground">
         Chargement de l'annonce…
