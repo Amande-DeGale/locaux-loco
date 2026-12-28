@@ -6,7 +6,9 @@ const PAYPAL_CLIENT_ID =
 declare global {
   interface Window {
     paypal?: {
-      Buttons: (config: Record<string, unknown>) => { render: (el: string | HTMLElement) => Promise<void> };
+      Buttons: (config: Record<string, unknown>) => {
+        render: (el: string | HTMLElement) => Promise<void>;
+      };
     };
   }
 }
@@ -17,21 +19,46 @@ function loadPayPalSdk(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   if (window.paypal) return Promise.resolve();
   if (sdkPromise) return sdkPromise;
-  sdkPromise = new Promise((resolve, reject) => {
-    const existing = document.querySelector('script[data-paypal-sdk="subscription"]');
+  const promise = new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[data-paypal-sdk="subscription"]',
+    );
     if (existing) {
-      existing.addEventListener("load", () => resolve());
+      const state = existing.dataset["paypalSdkState"];
+      if (state === "loaded") {
+        resolve();
+        return;
+      }
+      if (state === "failed") {
+        reject(new Error("PayPal SDK load failed"));
+        return;
+      }
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => reject(new Error("PayPal SDK load failed")), {
+        once: true,
+      });
       return;
     }
     const script = document.createElement("script");
     script.src = `https://www.paypal.com/sdk/js?client-id=${PAYPAL_CLIENT_ID}&vault=true&intent=subscription`;
-    script.dataset.paypalSdk = "subscription";
+    script.dataset["paypalSdk"] = "subscription";
+    script.dataset["paypalSdkState"] = "loading";
     script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("PayPal SDK load failed"));
+    script.onload = () => {
+      script.dataset["paypalSdkState"] = "loaded";
+      resolve();
+    };
+    script.onerror = () => {
+      script.dataset["paypalSdkState"] = "failed";
+      reject(new Error("PayPal SDK load failed"));
+    };
     document.body.appendChild(script);
+  }).catch((err: unknown) => {
+    sdkPromise = null;
+    throw err;
   });
-  return sdkPromise;
+  sdkPromise = promise;
+  return promise;
 }
 
 type Props = {
@@ -41,9 +68,14 @@ type Props = {
   variant?: "light" | "dark";
 };
 
+type Status = "idle" | "loading" | "ready" | "error" | "success";
+
+/** Au-delà de ce délai, on affiche le message d'erreur au lieu d'attendre sans fin. */
+const LOADING_TIMEOUT_MS = 10_000;
+
 export function PayPalSubscribeButton({ planId, label, variant = "light" }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "error" | "success">("loading");
+  const [status, setStatus] = useState<Status>("idle");
   const [subId, setSubId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -54,9 +86,23 @@ export function PayPalSubscribeButton({ planId, label, variant = "light" }: Prop
     el.innerHTML = "";
     setStatus("loading");
 
+    const timeout = window.setTimeout(() => {
+      if (!cancelled) setStatus((s) => (s === "loading" ? "error" : s));
+    }, LOADING_TIMEOUT_MS);
+
+    const settle = (next: "ready" | "error") => {
+      if (cancelled) return;
+      window.clearTimeout(timeout);
+      setStatus(next);
+    };
+
     loadPayPalSdk()
       .then(() => {
-        if (cancelled || !window.paypal || !containerRef.current) return;
+        if (cancelled || !containerRef.current) return;
+        if (!window.paypal) {
+          settle("error");
+          return;
+        }
         return window.paypal
           .Buttons({
             style: {
@@ -65,36 +111,39 @@ export function PayPalSubscribeButton({ planId, label, variant = "light" }: Prop
               layout: "vertical",
               label: "subscribe",
             },
-            createSubscription: (_data: unknown, actions: { subscription: { create: (o: { plan_id: string }) => Promise<string> } }) => {
+            createSubscription: (
+              _data: unknown,
+              actions: { subscription: { create: (o: { plan_id: string }) => Promise<string> } },
+            ) => {
               return actions.subscription.create({ plan_id: planId });
             },
             onApprove: (data: { subscriptionID?: string }) => {
               if (data.subscriptionID) {
+                window.clearTimeout(timeout);
                 setSubId(data.subscriptionID);
                 setStatus("success");
               }
             },
             onError: () => {
-              if (!cancelled) setStatus("error");
+              settle("error");
             },
           })
           .render(containerRef.current)
-          .then(() => {
-            if (!cancelled) setStatus("ready");
-          });
+          .then(() => settle("ready"));
       })
-      .catch(() => {
-        if (!cancelled) setStatus("error");
-      });
+      .catch(() => settle("error"));
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timeout);
     };
   }, [planId]);
 
   if (status === "success") {
     return (
-      <p className={`mt-3 text-sm font-semibold ${variant === "dark" ? "text-primary-foreground" : "text-primary"}`}>
+      <p
+        className={`mt-3 text-sm font-semibold ${variant === "dark" ? "text-primary-foreground" : "text-primary"}`}
+      >
         Abonnement activé{subId ? ` (${subId.slice(0, 8)}…)` : ""}. Merci !
       </p>
     );
@@ -103,16 +152,13 @@ export function PayPalSubscribeButton({ planId, label, variant = "light" }: Prop
   return (
     <div className="mt-4">
       {label ? (
-        <p className={`mb-2 text-xs font-bold ${variant === "dark" ? "opacity-80" : "text-muted-foreground"}`}>
+        <p
+          className={`mb-2 text-xs font-bold ${variant === "dark" ? "opacity-80" : "text-muted-foreground"}`}
+        >
           {label}
         </p>
       ) : null}
       <div ref={containerRef} className="min-h-[45px]" />
-      {status === "loading" && (
-        <p className={`text-xs ${variant === "dark" ? "opacity-70" : "text-muted-foreground"}`}>
-          Chargement du paiement…
-        </p>
-      )}
       {status === "error" && (
         <p className="text-xs font-semibold text-destructive">
           Paiement indisponible pour le moment. Réessaie plus tard.

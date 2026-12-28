@@ -25,12 +25,12 @@ function Connexion() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-10">
-      <h1 className="font-display text-3xl font-extrabold">Connexion</h1>
+      <h1 className="font-display text-3xl font-black md:text-4xl">Connexion</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Compte réel — session serveur. Pas de fausse connexion.
       </p>
       <form
-        className="mt-6 space-y-4 rounded-xl border-2 border-border bg-card p-5"
+        className="sketch-card paper-grain mt-6 space-y-4 bg-card p-5 md:p-6"
         onSubmit={async (e) => {
           e.preventDefault();
           setError(null);
@@ -55,22 +55,46 @@ function Connexion() {
       >
         <div>
           <Label htmlFor="email">Courriel</Label>
-          <Input id="email" type="email" autoComplete="email" required className="mt-1 h-11" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            className="mt-1 h-11"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
         </div>
         <div>
           <Label htmlFor="password">Mot de passe</Label>
-          <Input id="password" type="password" autoComplete="current-password" required minLength={8} className="mt-1 h-11" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            minLength={8}
+            className="mt-1 h-11"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
         </div>
         {error && (
-          <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-semibold text-destructive">{error}</p>
+          <p className="sketch-radius border-2 border-destructive/40 bg-destructive/10 px-3 py-2 text-sm font-bold text-destructive">
+            {error}
+          </p>
         )}
-        <Button type="submit" className="h-12 w-full font-bold" disabled={pending}>
+        <Button type="submit" className="h-12 w-full text-base" disabled={pending}>
           {pending ? "Connexion…" : "Se connecter"}
         </Button>
       </form>
       <p className="mt-4 text-center text-sm">
         Pas encore de compte ?{" "}
-        <Link to="/inscription" className="font-bold text-accent underline-offset-4 hover:underline">S'inscrire</Link>
+        <Link
+          to="/inscription"
+          className="font-extrabold text-accent underline decoration-wavy decoration-2 underline-offset-4"
+        >
+          S'inscrire
+        </Link>
       </p>
     </div>
   );

@@ -14,6 +14,10 @@
 /*
  * Design system definition.
  *
+ * Univers : carnet de croquis + panneaux de bois peints (« LOCAUX LOCO », pancarte rouge
+ * à bordure blanche, triplex au crayon). Le papier crème texturé remplace les aplats unis,
+ * les traits sont irréguliers (rayons « faits main »), les ombres sont des ombres de planche.
+ *
  * The design lives in this file: oklch color tokens on the shadcn variables
  * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
  * new tokens as needed, font tokens, and custom styles and animations.
@@ -72,54 +76,63 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-wood: var(--wood);
   --color-wood-dark: var(--wood-dark);
+  --color-wood-light: var(--wood-light);
   --color-leaf: var(--leaf);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-sign-red: var(--sign-red);
   --color-demo: var(--demo);
   --color-demo-foreground: var(--demo-foreground);
   --shadow-sign: var(--shadow-sign);
   --font-display: "Fraunces", Georgia, serif;
   --font-sans: "Nunito", system-ui, sans-serif;
+  --font-script: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
 }
 
 :root {
   --radius: 0.875rem;
-  --background: oklch(0.975 0.018 85);
-  --foreground: oklch(0.26 0.04 150);
-  --card: oklch(0.995 0.008 85);
-  --card-foreground: oklch(0.26 0.04 150);
-  --popover: oklch(0.995 0.008 85);
-  --popover-foreground: oklch(0.26 0.04 150);
-  --primary: oklch(0.42 0.08 150);
-  --primary-foreground: oklch(0.98 0.015 85);
-  --secondary: oklch(0.93 0.03 85);
+  --background: oklch(0.972 0.02 86);
+  --foreground: oklch(0.26 0.032 62);
+  --card: oklch(0.992 0.01 88);
+  --card-foreground: oklch(0.26 0.032 62);
+  --popover: oklch(0.992 0.01 88);
+  --popover-foreground: oklch(0.26 0.032 62);
+  --primary: oklch(0.4 0.085 150);
+  --primary-foreground: oklch(0.98 0.015 86);
+  --secondary: oklch(0.93 0.032 84);
   --secondary-foreground: oklch(0.3 0.05 150);
-  --muted: oklch(0.94 0.02 85);
-  --muted-foreground: oklch(0.45 0.03 140);
-  --accent: oklch(0.52 0.15 38);
-  --accent-foreground: oklch(0.98 0.015 85);
-  --destructive: oklch(0.55 0.2 27);
-  --destructive-foreground: oklch(0.98 0.01 85);
-  --border: oklch(0.86 0.03 80);
-  --input: oklch(0.82 0.035 80);
-  --ring: oklch(0.52 0.15 38);
-  --wood: oklch(0.5 0.13 40);
-  --wood-dark: oklch(0.36 0.1 38);
-  --leaf: oklch(0.62 0.11 145);
-  --demo: oklch(0.88 0.13 90);
-  --demo-foreground: oklch(0.3 0.07 60);
-  --shadow-sign: 0 4px 0 var(--wood-dark), 0 10px 24px -10px oklch(0.3 0.08 40 / 0.5);
+  --muted: oklch(0.94 0.022 85);
+  --muted-foreground: oklch(0.44 0.035 70);
+  --accent: oklch(0.55 0.17 36);
+  --accent-foreground: oklch(0.985 0.012 86);
+  --destructive: oklch(0.52 0.19 28);
+  --destructive-foreground: oklch(0.985 0.01 85);
+  --border: oklch(0.85 0.028 80);
+  --input: oklch(0.72 0.04 68);
+  --ring: oklch(0.55 0.17 36);
+  --ink: oklch(0.29 0.032 62);
+  --ink-soft: oklch(0.45 0.032 65);
+  --wood: oklch(0.5 0.115 52);
+  --wood-dark: oklch(0.35 0.09 45);
+  --wood-light: oklch(0.64 0.11 60);
+  --leaf: oklch(0.58 0.105 145);
+  --sign-red: oklch(0.55 0.17 36);
+  --demo: oklch(0.9 0.115 92);
+  --demo-foreground: oklch(0.33 0.07 60);
+  --shadow-sign: 4px 5px 0 var(--wood-dark), 0 14px 26px -16px oklch(0.28 0.06 45 / 0.55);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.975 0.018 85);
-  --sidebar-foreground: oklch(0.26 0.04 150);
-  --sidebar-primary: oklch(0.42 0.08 150);
-  --sidebar-primary-foreground: oklch(0.98 0.015 85);
-  --sidebar-accent: oklch(0.93 0.03 85);
+  --sidebar: oklch(0.972 0.02 86);
+  --sidebar-foreground: oklch(0.26 0.032 62);
+  --sidebar-primary: oklch(0.4 0.085 150);
+  --sidebar-primary-foreground: oklch(0.98 0.015 86);
+  --sidebar-accent: oklch(0.93 0.032 84);
   --sidebar-accent-foreground: oklch(0.3 0.05 150);
-  --sidebar-border: oklch(0.86 0.03 80);
-  --sidebar-ring: oklch(0.52 0.15 38);
+  --sidebar-border: oklch(0.85 0.028 80);
+  --sidebar-ring: oklch(0.55 0.17 36);
 }
 
 @layer base {
@@ -127,9 +140,41 @@
     border-color: var(--color-border);
   }
 
-  body {
+  html {
     background-color: var(--color-background);
+    scroll-padding-top: 6.5rem;
+    scroll-padding-bottom: 6rem;
+    /* Aucun défilement latéral possible, même avec un texte agrandi ou un zoom. */
+    overflow-x: clip;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    background-color: var(--color-background);
+    /* Papier crème : grain fin (bruit SVG) + deux taches de papier très douces. */
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.22 0 0 0 0 0.17 0 0 0 0 0.1 0.08 0.08 0.08 0 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E"),
+      repeating-linear-gradient(84deg, oklch(0.42 0.04 70 / 0.045) 0 1px, transparent 1px 9px),
+      repeating-linear-gradient(4deg, oklch(0.42 0.04 70 / 0.035) 0 1px, transparent 1px 14px),
+      radial-gradient(circle at 12% 12%, oklch(0.94 0.035 82 / 0.6), transparent 48%),
+      radial-gradient(circle at 88% 82%, oklch(0.94 0.028 96 / 0.55), transparent 46%);
+    background-size:
+      180px 180px,
+      auto,
+      auto,
+      auto,
+      auto;
     color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
   }
 
   button,
@@ -141,8 +186,13 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-ring);
+    outline: 3px dashed var(--color-ring);
     outline-offset: 3px;
+  }
+
+  ::selection {
+    background: oklch(0.88 0.09 86);
+    color: var(--color-foreground);
   }
 }
 
@@ -154,12 +204,135 @@
   padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
 }
 
+/* Rayons « tracés à la main » : jamais un coin parfaitement rond. */
+@utility sketch-radius {
+  border-radius: 16px 22px 14px 20px / 20px 14px 22px 16px;
+}
+
+@utility sketch-radius-sm {
+  border-radius: 10px 14px 9px 13px / 13px 9px 14px 10px;
+}
+
+@utility sketch-radius-lg {
+  border-radius: 22px 30px 20px 28px / 28px 20px 30px 22px;
+}
+
+@utility sketch-radius-tag {
+  border-radius: 10px 15px 9px 14px / 14px 9px 15px 10px;
+}
+
+/* Carte en papier dessiné : trait d'encre irrégulier + ombre de planche. */
+@utility sketch-card {
+  border: 2.5px solid var(--ink);
+  border-radius: 18px 26px 16px 24px / 24px 16px 26px 18px;
+  box-shadow: var(--shadow-sign);
+}
+
+/* Feuille qui monte du bas (filtres mobiles). */
+@utility sketch-sheet {
+  border-top: 2.5px solid var(--ink);
+  border-radius: 24px 30px 0 0 / 16px 20px 0 0;
+  box-shadow: 0 -5px 0 oklch(0.5 0.115 52 / 0.35);
+}
+
+@utility paper-grain {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.22 0 0 0 0 0.17 0 0 0 0 0.1 0.08 0.08 0.08 0 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(84deg, oklch(0.42 0.04 70 / 0.04) 0 1px, transparent 1px 9px),
+    radial-gradient(circle at 15% 20%, oklch(0.92 0.03 80 / 0.4), transparent 55%);
+}
+
+/* Papier de cahier ligné, pour les blocs « Sans photo ». */
+@utility notebook-paper {
+  background-color: oklch(0.962 0.022 86);
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0 20px, oklch(0.62 0.045 70 / 0.14) 20px 21px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.22 0 0 0 0 0.17 0 0 0 0 0.1 0.08 0.08 0.08 0 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
 @utility wood-grain {
-  background-image: repeating-linear-gradient(
-    100deg,
-    transparent 0 14px,
-    oklch(1 0 0 / 0.06) 14px 16px,
-    transparent 16px 30px,
-    oklch(0 0 0 / 0.07) 30px 31px
-  );
+  background-image:
+    repeating-linear-gradient(
+      93deg,
+      transparent 0 46px,
+      oklch(0.24 0.06 40 / 0.16) 46px 48px,
+      transparent 48px 96px,
+      oklch(1 0 0 / 0.08) 96px 99px
+    ),
+    linear-gradient(180deg, oklch(0.58 0.12 55 / 0.7), oklch(0.43 0.1 46 / 0.7));
+}
+
+/* Bout de ruban adhésif sur les cartes et notes. */
+@utility tape-strip {
+  position: absolute;
+  top: 0.5rem;
+  left: 50%;
+  z-index: 20;
+  width: 4.5rem;
+  height: 1.1rem;
+  transform: translateX(-50%) rotate(-2.5deg);
+  background-color: oklch(0.91 0.075 88 / 0.82);
+  box-shadow:
+    inset 0 0 0 1px oklch(0.82 0.06 82 / 0.5),
+    0 1px 2px oklch(0.3 0.04 60 / 0.16);
+  pointer-events: none;
+}
+
+@layer components {
+  /* Bandeau de l'en-tête : planche de bois peinte, éclaircie en haut, ombre de planche. */
+  .sign-header {
+    background-color: var(--wood);
+    background-image:
+      repeating-linear-gradient(
+        93deg,
+        transparent 0 46px,
+        oklch(0.24 0.06 40 / 0.16) 46px 48px,
+        transparent 48px 96px,
+        oklch(1 0 0 / 0.09) 96px 99px
+      ),
+      linear-gradient(180deg, oklch(0.58 0.12 55), oklch(0.44 0.1 46));
+    border-bottom: 3px solid var(--wood-dark);
+    box-shadow:
+      inset 0 2px 0 oklch(0.97 0.02 86 / 0.35),
+      0 4px 0 var(--wood-dark),
+      0 12px 22px -16px oklch(0.25 0.05 45 / 0.75);
+  }
+
+  /* Barre d'onglets mobile : bande de papier qui dépasse du bas de l'écran. */
+  .mobile-tabbar {
+    border: 2.5px solid var(--ink);
+    border-bottom: 0;
+    border-radius: 18px 22px 0 0 / 10px 14px 0 0;
+    background-color: var(--card);
+    box-shadow:
+      0 -4px 0 oklch(0.5 0.115 52 / 0.4),
+      0 -12px 24px -18px oklch(0.25 0.05 45 / 0.65);
+  }
+
+  /* Grille de cartes : papiers posés de travers, qui se redressent au survol. */
+  .cards-sketch > * {
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .cards-sketch > :nth-child(odd) {
+    transform: rotate(-0.8deg);
+  }
+
+  .cards-sketch > :nth-child(even) {
+    transform: rotate(0.7deg);
+  }
+
+  .cards-sketch > *:hover,
+  .cards-sketch > *:focus-within {
+    transform: rotate(0deg) translateY(-3px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cards-sketch > * {
+      transform: none !important;
+      transition: none;
+    }
+  }
 }
